@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications - AFPOVAI</title>
+  <link rel="stylesheet" href="./css/notification.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Notifications</h1>
+    <ul class="notification-list" id="notificationList">
+      <!-- Notifications will be populated here -->
+    </ul>
+    <button type="button" class="back-btn" onclick="window.location.href='resident-dashboard.html'">← Back</button>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "login.html";
+
+    async function loadNotifications() {
+      try {
+        const [appointmentsRes, documentsRes] = await Promise.all([
+          fetch("http://localhost:5000/api/appointments/history", {
+            headers: { "Authorization": `Bearer ${token}` }
+          }),
+          fetch("http://localhost:5000/api/documents/history", {
+            headers: { "Authorization": `Bearer ${token}` }
+          })
+        ]);
+
+        const appointmentsData = await appointmentsRes.json();
+        const documentsData = await documentsRes.json();
+
+        const notificationList = document.getElementById("notificationList");
+        notificationList.innerHTML = "";
+
+        const notifications = [];
+
+        // Map appointments to notifications
+        if (appointmentsData.success && Array.isArray(appointmentsData.appointments)) {
+          appointmentsData.appointments.forEach(a => {
+            notifications.push({
+              type: "Appointment",
+              status: a.status,
+              details: a.purpose,
+              date: a.date
+            });
+          });
+        }
+
+        // Map document requests to notifications
+        if (documentsData.success && Array.isArray(documentsData.requests)) {
+          documentsData.requests.forEach(d => {
+            notifications.push({
+              type: "Document",
+              status: d.status,
+              details: d.docType,
+              date: d.created_at
+            });
+          });
+        }
+
+        // Sort by date descending
+        notifications.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        // Populate list
+        if (notifications.length === 0) {
+          notificationList.innerHTML = "<li>No notifications found.</li>";
+        } else {
+          notifications.forEach(n => {
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${n.status}:</strong> Your ${n.details} ${n.type === "Appointment" ? "appointment" : "request"}.
+                            <span class="date">${new Date(n.date).toLocaleDateString()}</span>`;
+            notificationList.appendChild(li);
+          });
+        }
+
+      } catch (err) {
+        console.error("Error loading notifications:", err);
+        const notificationList = document.getElementById("notificationList");
+        notificationList.innerHTML = "<li>Failed to load notifications.</li>";
+      }
+    }
+
+    loadNotifications();
+  </script>
+</body>
+</html>

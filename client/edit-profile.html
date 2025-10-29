@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Profile - AFPOVAI</title>
+  <link rel="stylesheet" href="./css/edit-profile.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="logo">AFPOVAI</div>
+    <nav class="nav-right">
+      <a href="resident-dashboard.html" class="home-link">Home</a>
+      <div class="user-icon" id="userIcon">M</div>
+    </nav>
+  </header>
+
+  <!-- Unified Profile Section -->
+  <div class="profile-section">
+    <!-- Top Container -->
+    <div class="top-container">
+      <div class="profile-header">
+        <!-- Profile Image -->
+        <div class="profile-picture-container" id="profilePictureContainer">
+          <img id="profileImage" src="./icons/default-user.png" alt="Profile Picture">
+          <div class="overlay">Choose Picture</div>
+          <input type="file" id="uploadImageInput" accept="image/*" style="display:none;">
+        </div>
+
+        <!-- User Info -->
+        <div class="user-info">
+          <h2 id="displayName">User Name</h2>
+          <p id="displayEmail">user@example.com</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="edit-container">
+      <form class="edit-profile-form" id="editProfileForm">
+        <div class="form-row">
+          <label for="firstname">First Name</label>
+          <input type="text" id="firstname" name="firstname" required>
+        </div>
+
+        <div class="form-row">
+          <label for="middlename">Middle Name</label>
+          <input type="text" id="middlename" name="middlename">
+        </div>
+
+        <div class="form-row">
+          <label for="lastname">Last Name</label>
+          <input type="text" id="lastname" name="lastname" required>
+        </div>
+
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="form-row">
+          <label for="phone">Phone Number</label>
+          <input type="text" id="phone" name="cellphone_number" required>
+        </div>
+
+        <div class="form-row">
+          <label for="birthdate">Birthdate</label>
+          <input type="date" id="birthdate" name="birthdate">
+        </div>
+
+        <div class="form-row">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="citizenship">Citizenship</label>
+          <input type="text" id="citizenship" name="citizenship">
+        </div>
+
+        <div class="form-row">
+          <label for="occupation">Occupation</label>
+          <input type="text" id="occupation" name="occupation">
+        </div>
+
+        <div class="form-row">
+          <label for="year_of_residency">Year of Residency</label>
+          <input type="number" id="year_of_residency" name="year_of_residency">
+        </div>
+
+        <div class="form-row">
+          <label for="address">Address</label>
+          <input type="text" id="address" name="address">
+        </div>
+
+        <button type="submit">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JS Script -->
+  <script>
+const token = localStorage.getItem("token");
+if (!token) window.location.href = "login.html";
+
+const profileImage = document.getElementById("profileImage");
+const displayName = document.getElementById("displayName");
+const displayEmail = document.getElementById("displayEmail");
+const uploadInput = document.getElementById("uploadImageInput");
+const pictureContainer = document.getElementById("profilePictureContainer");
+const userIcon = document.getElementById("userIcon");
+
+// ============================
+// FETCH PROFILE
+// ============================
+async function loadProfile() {
+  try {
+    const res = await fetch("http://localhost:5000/api/users/profile", {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+
+    const data = await res.json();
+    if (!data.success) throw new Error("Failed to fetch profile");
+
+    const profile = data.profile || {};
+    const fullName = [profile.firstname, profile.middlename, profile.lastname]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+
+    displayName.textContent = fullName || "User Name";
+    displayEmail.textContent = profile.email || "user@example.com";
+
+    // ✅ Display profile picture or fallback
+    if (profile.profile_picture) {
+      profileImage.src = profile.profile_picture;
+      userIcon.style.backgroundImage = `url('${profile.profile_picture}')`;
+      userIcon.textContent = ""; // remove letter M
+    } else {
+      profileImage.src = "./icons/default-user.png";
+      userIcon.style.backgroundImage = "";
+      userIcon.textContent = fullName.charAt(0).toUpperCase() || "U";
+    }
+
+    // Prefill form
+    document.getElementById("firstname").value = profile.firstname || "";
+    document.getElementById("middlename").value = profile.middlename || "";
+    document.getElementById("lastname").value = profile.lastname || "";
+    document.getElementById("email").value = profile.email || "";
+    document.getElementById("phone").value = profile.cellphone_number || "";
+    document.getElementById("birthdate").value = profile.birthdate ? new Date(profile.birthdate).toISOString().split('T')[0] : "";
+    document.getElementById("gender").value = profile.gender || "";
+    document.getElementById("citizenship").value = profile.citizenship || "";
+    document.getElementById("occupation").value = profile.occupation || "";
+    document.getElementById("year_of_residency").value = profile.year_of_residency || "";
+    document.getElementById("address").value = `${profile.full_address || ''}, ${profile.barangay || ''}, ${profile.municipality || ''}, ${profile.province || ''}`;
+  } catch (err) {
+    console.error("Profile load error:", err);
+    alert("Failed to load profile.");
+  }
+}
+loadProfile();
+
+// ============================
+// UPLOAD IMAGE (Preview + Save)
+// ============================
+pictureContainer.addEventListener("click", () => uploadInput.click());
+uploadInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  // Local preview
+  const reader = new FileReader();
+  reader.onload = () => { profileImage.src = reader.result; };
+  reader.readAsDataURL(file);
+
+  const formData = new FormData();
+  formData.append("profile_picture", file);
+
+  try {
+    const res = await fetch("http://localhost:5000/api/users/upload-profile-picture", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` },
+      body: formData
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      profileImage.src = data.imageUrl;
+      userIcon.style.backgroundImage = `url('${data.imageUrl}')`;
+      userIcon.textContent = "";
+      alert("Profile picture updated successfully!");
+    } else {
+      alert("Upload failed. Please try again.");
+    }
+  } catch (err) {
+    console.error("Upload error:", err);
+    alert("Error uploading image.");
+  }
+});
+
+// ============================
+// UPDATE PROFILE FORM
+// ============================
+document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const formData = {
+    firstname: document.getElementById("firstname").value,
+    middlename: document.getElementById("middlename").value,
+    lastname: document.getElementById("lastname").value,
+    email: document.getElementById("email").value,
+    cellphone_number: document.getElementById("phone").value,
+    birthdate: document.getElementById("birthdate").value,
+    gender: document.getElementById("gender").value,
+    citizenship: document.getElementById("citizenship").value,
+    occupation: document.getElementById("occupation").value,
+    year_of_residency: document.getElementById("year_of_residency").value,
+    full_address: document.getElementById("address").value
+  };
+
+  try {
+    const res = await fetch("http://localhost:5000/api/users/update-profile", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(formData)
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      alert("Profile updated successfully!");
+      loadProfile(); // refresh
+    } else {
+      alert("Error updating profile.");
+    }
+  } catch (err) {
+    console.error("Update error:", err);
+  }
+});
+</script>
+</body>
+</html>

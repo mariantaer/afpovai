@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resident Dashboard - AFPOVAI</title>
+  <link rel="stylesheet" href="./css/resident.css" />
+</head>
+
+<body>
+  <div class="container">
+    <!-- === Sidebar === -->
+    <aside class="sidebar">
+      <h2>Resident Panel</h2>
+      <ul>
+        <li><a href="resident-dashboard.html" class="active">🏠 Dashboard</a></li>
+        <li><a href="request-document.html">📄 Request Documents</a></li>
+        <li><a href="appointment.html">📅 Appointments</a></li>
+        <li><a href="notification.html">📢 Announcements</a></li>
+        <li><a href="history.html">📋 History</a></li>
+      </ul>
+    </aside>
+
+    <!-- === Main Content === -->
+    <div class="main-content">
+      <!-- === Topbar === -->
+      <header class="topbar">
+        <div class="logo">AFPOVAI</div>
+        <nav class="nav-right">
+          <a href="#" class="home-link">Home</a>
+          <div class="user-icon" id="userIcon">M</div>
+
+          <!-- Floating User Menu -->
+          <div class="user-menu" id="userMenu">
+            <h4 id="menuName">Loading...</h4>
+            <p id="menuEmail"></p>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </nav>
+      </header>
+
+      <!-- === Dashboard Section === -->
+      <main class="dashboard">
+        <section class="grid">
+          <!-- Profile Card -->
+          <div class="card profile-card">
+            <h3>👤 Profile Information</h3>
+            <div id="profileDetails" class="profile-grid">Loading profile...</div>
+            <button class="action-btn" id="editBtnCard">Edit Profile</button>
+          </div>
+
+          <!-- Document Requests -->
+          <div class="card small-card">
+            <h3>📄 Document Requests</h3>
+            <a href="request-document.html" class="action-btn">Request Document</a>
+            <div class="status-list">
+              <p>Pending: <span class="status pending"></span></p>
+              <p>Approved: <span class="status approved"></span></p>
+              <p>Declined: <span class="status declined"></span></p>
+            </div>
+          </div>
+
+          <!-- Appointment Management -->
+          <div class="card small-card">
+            <h3>📅 Appointment Management</h3>
+            <a href="appointment.html" class="action-btn">Book Appointment</a>
+          </div>
+
+          <!-- Notifications -->
+          <div class="card small-card">
+            <h3>📢 Notifications</h3>
+            <a href="notification.html" class="action-btn">View All</a>
+          </div>
+
+          <!-- History -->
+          <div class="card small-card">
+            <h3>📋 History</h3>
+            <a href="history.html" class="action-btn">View History</a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "login.html";
+
+    fetch("http://localhost:5000/api/users/profile", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      const profile = data.profile;
+      if (!profile) return window.location.href = "fillup.html";
+
+      document.getElementById("menuName").textContent = `${profile.firstname} ${profile.lastname}`;
+      document.getElementById("menuEmail").textContent = profile.email;
+      document.getElementById("userIcon").textContent = profile.firstname[0].toUpperCase();
+
+      document.getElementById("profileDetails").innerHTML = `
+        <p><strong>Full Name:</strong> ${profile.firstname} ${profile.middlename || ''} ${profile.lastname}</p>
+        <p><strong>Email:</strong> ${profile.email}</p>
+        <p><strong>Phone:</strong> ${profile.cellphone_number}</p>
+        <p><strong>Birthdate:</strong> ${new Date(profile.birthdate).toLocaleDateString()}</p>
+        <p><strong>Age:</strong> ${profile.age || ''}</p>
+        <p><strong>Gender:</strong> ${profile.gender}</p>
+        <p><strong>Citizenship:</strong> ${profile.citizenship}</p>
+        <p><strong>Occupation:</strong> ${profile.occupation}</p>
+        <p><strong>Year of Residency:</strong> ${profile.year_of_residency}</p>
+        <p><strong>Address:</strong> ${profile.full_address || ''}</p>
+        <p><strong>Role:</strong> ${profile.role}</p>
+      `;
+    });
+
+    // === Menu controls ===
+    const userIcon = document.getElementById("userIcon");
+    const userMenu = document.getElementById("userMenu");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const editProfileBtn = document.getElementById("editProfileBtn");
+    const editBtnCard = document.getElementById("editBtnCard");
+
+    userIcon.addEventListener("click", () => userMenu.classList.toggle("active"));
+    window.addEventListener("click", e => {
+      if (!userMenu.contains(e.target) && !userIcon.contains(e.target)) {
+        userMenu.classList.remove("active");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    });
+    editProfileBtn.addEventListener("click", () => window.location.href = "edit-profile.html");
+    editBtnCard.addEventListener("click", () => window.location.href = "edit-profile.html");
+  </script>
+</body>
+</html>

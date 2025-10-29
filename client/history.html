@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History - AFPOVAI</title>
+  <link rel="stylesheet" href="./css/history.css">
+</head>
+<body>
+  <!-- Header / Nav -->
+  <header class="topbar">
+    <div class="logo">AFPOVAI</div>
+    <nav class="nav-right">
+      <a href="resident-dashboard.html" class="home-link">Home</a>
+      <div class="user-icon" id="userIcon">U</div>
+      <div class="user-menu" id="userMenu">
+        <h4 id="menuName">Loading...</h4>
+        <p id="menuEmail"></p>
+        <button id="editProfileBtn">Edit Profile</button>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h1>Appointment & Document History</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Details</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="historyTable"></tbody>
+    </table>
+    <button class="back-btn" onclick="window.location.href='resident-dashboard.html'">← Back</button>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "login.html";
+
+    // Load user menu info
+    fetch("http://localhost:5000/api/users/profile", { headers: { "Authorization": `Bearer ${token}` } })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.user) {
+          const profile = data.user;
+          document.getElementById("menuName").textContent = `${profile.name}`;
+          document.getElementById("menuEmail").textContent = profile.email;
+          document.getElementById("userIcon").textContent = profile.name[0].toUpperCase();
+        }
+      }).catch(console.error);
+
+    // Toggle user menu
+    const userIcon = document.getElementById("userIcon");
+    const userMenu = document.getElementById("userMenu");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const editBtn = document.getElementById("editProfileBtn");
+
+    userIcon.addEventListener("click", () => userMenu.classList.toggle("active"));
+    window.addEventListener("click", e => {
+      if(!userMenu.contains(e.target) && !userIcon.contains(e.target)) userMenu.classList.remove("active");
+    });
+    logoutBtn.addEventListener("click", () => { localStorage.removeItem("token"); window.location.href = "login.html"; });
+    editBtn.addEventListener("click", () => { window.location.href = "edit-profile.html"; });
+
+    // Load history
+    async function loadHistory() {
+      try {
+        const [appointmentsRes, documentsRes] = await Promise.all([
+          fetch("http://localhost:5000/api/appointments/history", { headers: { "Authorization": `Bearer ${token}` }}),
+          fetch("http://localhost:5000/api/documents/history", { headers: { "Authorization": `Bearer ${token}` }})
+        ]);
+        const appointmentsData = await appointmentsRes.json().catch(()=>({success:false}));
+        const documentsData = await documentsRes.json().catch(()=>({success:false}));
+
+        const tableBody = document.getElementById("historyTable");
+        tableBody.innerHTML = "";
+
+        const combined = [];
+        if(Array.isArray(appointmentsData.appointments)) appointmentsData.appointments.forEach(a => combined.push({date:a.date,type:"Appointment",details:a.purpose,status:a.status}));
+        if(Array.isArray(documentsData.requests)) documentsData.requests.forEach(d => combined.push({date:d.created_at,type:"Document Request",details:d.docType,status:d.status}));
+
+        combined.sort((a,b)=>new Date(b.date)-new Date(a.date));
+        if(combined.length===0) tableBody.innerHTML = `<tr><td colspan="4">No history found.</td></tr>`;
+        else combined.forEach(item => {
+          const tr=document.createElement("tr");
+          tr.innerHTML=`<td>${new Date(item.date).toLocaleDateString()}</td><td>${item.type}</td><td>${item.details}</td><td>${item.status}</td>`;
+          tableBody.appendChild(tr);
+        });
+      } catch(err) { console.error(err); alert("Server error while loading history."); }
+    }
+    loadHistory();
+  </script>
+</body>
+</html>

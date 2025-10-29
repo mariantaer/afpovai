@@ -1,0 +1,208 @@
+/* === Reset === */
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #f2f4f8;
+  color: #333;
+}
+
+/* === Header / Navbar === */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #243447;
+  color: white;
+  padding: 12px 24px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.logo {
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+}
+
+.home-link {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  transition: opacity 0.3s;
+}
+
+.home-link:hover {
+  opacity: 0.8;
+}
+
+.user-icon {
+  background-color: #4a90e2;
+  color: white;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1em;
+  transition: background 0.2s;
+}
+
+.user-icon:hover {
+  background-color: #3578d5;
+}
+
+/* === Unified Profile Section === */
+.profile-section {
+  max-width: 850px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* === Profile Header (Top Section) === */
+.top-container {
+  padding: 30px 35px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.profile-picture-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  border: 3px solid #4a90e2;
+}
+
+.profile-picture-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-picture-container .overlay {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  padding: 5px 0;
+  font-size: 0.9rem;
+  display: none;
+}
+
+.profile-picture-container:hover .overlay {
+  display: block;
+}
+
+.user-info h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #2f3640;
+}
+
+.user-info p {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+/* === Edit Form (Lower Section) === */
+.edit-container {
+  padding: 30px 35px 40px;
+}
+
+.edit-profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* === Input Rows (Label + Textbox Aligned) === */
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.form-row label {
+  width: 180px;
+  font-weight: 600;
+  color: #1e2a38;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.form-row input,
+.form-row select {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 0.95rem;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  border-color: #4a90e2;
+  outline: none;
+  box-shadow: 0 0 3px rgba(74, 144, 226, 0.5);
+}
+
+/* === Save Button === */
+.edit-profile-form button {
+  align-self: flex-end;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  background-color: #4a90e2;
+  color: white;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 25px;
+}
+
+.edit-profile-form button:hover {
+  background-color: #3578d5;
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+  .form-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .form-row label {
+    text-align: left;
+    width: 100%;
+  }
+
+  .edit-profile-form button {
+    width: 100%;
+  }
+}

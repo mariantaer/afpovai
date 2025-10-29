@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointments - Admin Panel</title>
+  <link rel="stylesheet" href="css/admin-appointment.css" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; }
+    .wrapper { display: flex; }
+    .sidebar { width: 220px; background-color: #1f2937; color: #fff; padding: 20px; min-height: 100vh; }
+    .sidebar h2 { margin-top: 0; }
+    .sidebar nav a { display: block; padding: 8px; color: #fff; text-decoration: none; margin-bottom: 5px; border-radius: 4px; }
+    .sidebar nav a.active { background-color: #2563eb; }
+    .back-dashboard button { margin-top: 20px; width: 100%; padding: 8px; cursor: pointer; }
+    .main { flex: 1; padding: 20px; background-color: #f3f4f6; min-height: 100vh; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    input[type="time"], input[type="date"], select { width: 100%; padding: 4px; }
+    .status.Pending { color: orange; font-weight: bold; }
+    .status.Confirmed { color: blue; font-weight: bold; }
+    .status.Completed { color: green; font-weight: bold; }
+    .conflict { background-color: #fca5a5 !important; }
+    button.edit-btn { padding: 4px 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2>Admin Panel</h2>
+    <nav>
+      <a href="admin-appointments.html" class="active">📅 Appointments</a>
+    </nav>
+    <div class="back-dashboard">
+      <button onclick="window.location.href='admin-dashboard.html'">← Back to Dashboard</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="topbar">
+      <h1>Appointments</h1>
+      <div id="clock"></div>
+    </div>
+
+    <section class="card">
+      <h2>List of Appointments</h2>
+
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="🔍 Search by resident name" />
+        <select id="statusFilter">
+          <option value="">All Appointment Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+        <tr>
+          <th>Resident Name</th>
+          <th>Purpose</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+        <tbody id="appointmentsBody"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script>
+  // === Clock ===
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById("clock").textContent =
+      now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }, 1000);
+
+  // === Appointments Data ===
+  let appointments = JSON.parse(localStorage.getItem("appointments")) || [
+    { id:1, name:"Juan Dela Cruz", purpose:"Barangay Clearance", date:"2025-10-30", time:"10:00", status:"Pending" },
+    { id:2, name:"Maria Santos", purpose:"Residency Certificate", date:"2025-10-31", time:"14:00", status:"Confirmed" },
+    { id:3, name:"Carlos Reyes", purpose:"Community Tax Certificate", date:"2025-11-01", time:"09:30", status:"Completed" }
+  ];
+
+  function saveAppointments() {
+    localStorage.setItem("appointments", JSON.stringify(appointments));
+  }
+
+  function renderAppointments() {
+    const tbody = document.getElementById("appointmentsBody");
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const statusFilter = document.getElementById("statusFilter").value;
+
+    tbody.innerHTML = appointments
+      .filter(a => 
+        a.name.toLowerCase().includes(search) &&
+        (statusFilter === "" || a.status === statusFilter)
+      )
+      .map(a => {
+        const conflict = appointments.find(ap => ap.id !== a.id && ap.date === a.date && ap.time === a.time);
+        const conflictClass = conflict ? "conflict" : "";
+        return `
+          <tr class="${conflictClass}">
+            <td>${a.name}</td>
+            <td>${a.purpose}</td>
+            <td><input type="date" value="${a.date}" onchange="editAppointment(${a.id}, 'date', this.value)"></td>
+            <td><input type="time" value="${a.time}" onchange="editAppointment(${a.id}, 'time', this.value)"></td>
+            <td>
+              <select onchange="editAppointment(${a.id}, 'status', this.value)" class="status ${a.status}">
+                <option ${a.status==='Pending'?'selected':''}>Pending</option>
+                <option ${a.status==='Confirmed'?'selected':''}>Confirmed</option>
+                <option ${a.status==='Completed'?'selected':''}>Completed</option>
+              </select>
+            </td>
+          </tr>`;
+      }).join('');
+  }
+
+  function editAppointment(id, field, value) {
+    const index = appointments.findIndex(a => a.id === id);
+    if(index !== -1) {
+      appointments[index][field] = value;
+      saveAppointments();
+      renderAppointments(); // re-render automatically highlights conflicts
+    }
+  }
+
+  // Filters
+  document.getElementById("searchInput").addEventListener("input", renderAppointments);
+  document.getElementById("statusFilter").addEventListener("change", renderAppointments);
+
+  // Initial render
+  renderAppointments();
+</script>
+</body>
+</html>

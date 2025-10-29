@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pending Requests - Admin Dashboard</title>
+  <link rel="stylesheet" href="css/pending-request.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- === Sidebar === -->
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <ul>
+        <li><a href="pending-requests.html" class="active">Pending Requests</a></li>
+      </ul>
+
+      <div class="back-dashboard">
+  <button onclick="window.location.href='admin-dashboard.html'">← Back to Dashboard</button>
+</div>
+
+    </aside>
+    
+
+    <!-- === Main Content === -->
+    <main class="content">
+      <div class="topbar">
+        <div class="page-title">Pending Requests</div>
+        <div><strong id="clock"></strong></div>
+      </div>
+
+      <div class="card">
+        <h3>List of Pending Requests</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Resident Name</th>
+              <th>Request Type</th>
+              <th>Date Submitted</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>REQ-001</td>
+              <td>Maria Santos</td>
+              <td>Barangay Clearance</td>
+              <td>Oct 20, 2025</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>
+                <button class="btn">Approve</button>
+                <button class="btn danger">Reject</button>
+              </td>
+            </tr>
+            <tr>
+              <td>REQ-002</td>
+              <td>Juan Dela Cruz</td>
+              <td>Residency Certificate</td>
+              <td>Oct 22, 2025</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>
+                <button class="btn">Approve</button>
+                <button class="btn danger">Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>

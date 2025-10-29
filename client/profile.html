@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile Information - AFPOVAI</title>
+  <link rel="stylesheet" href="css/profile.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #1e90ff;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+    }
+    main {
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: #333;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px 30px;
+    }
+    .profile-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .profile-item label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #555;
+    }
+    .profile-item span {
+      color: #333;
+    }
+    @media(max-width: 600px){
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .logout-btn {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      float: right;
+      margin-top: -50px;
+    }
+    .logout-btn:hover {
+      background: #e60000;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Profile Information</h1>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </header>
+
+  <main>
+    <h2>Your Complete Profile</h2>
+    <div id="profileContainer" class="profile-grid">
+      Loading profile...
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    });
+
+    fetch("http://localhost:5000/api/users/profile", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success || !data.profile) {
+        window.location.href = "fillup.html"; // Redirect to fillup if profile incomplete
+        return;
+      }
+
+      const profile = data.profile;
+
+      const container = document.getElementById("profileContainer");
+      container.innerHTML = `
+        <div class="profile-item"><label>Full Name:</label><span>${profile.firstname} ${profile.middlename || ''} ${profile.lastname}</span></div>
+        <div class="profile-item"><label>Email:</label><span>${profile.email}</span></div>
+        <div class="profile-item"><label>Phone:</label><span>${profile.contact_number}</span></div>
+        <div class="profile-item"><label>Birthdate:</label><span>${profile.birthdate}</span></div>
+        <div class="profile-item"><label>Age:</label><span>${profile.age || ''}</span></div>
+        <div class="profile-item"><label>Gender:</label><span>${profile.gender}</span></div>
+        <div class="profile-item"><label>Citizenship:</label><span>${profile.citizenship}</span></div>
+        <div class="profile-item"><label>Occupation:</label><span>${profile.occupation}</span></div>
+        <div class="profile-item"><label>Year of Residency:</label><span>${profile.year_of_residency}</span></div>
+        <div class="profile-item"><label>Province:</label><span>${profile.province}</span></div>
+        <div class="profile-item"><label>Municipality/City:</label><span>${profile.municipality}</span></div>
+        <div class="profile-item"><label>Barangay:</label><span>${profile.barangay}</span></div>
+        <div class="profile-item" style="grid-column: 1 / -1;"><label>Full Address:</label><span>${profile.full_address}</span></div>
+      `;
+    })
+    .catch(err => {
+      console.error(err);
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

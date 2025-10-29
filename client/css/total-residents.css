@@ -1,0 +1,184 @@
+/* ====== Basic Reset ====== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Poppins", sans-serif;
+  background: #f3f6fb;
+  color: #1f2937;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ====== Layout ====== */
+.app { display: flex; min-height: 100vh; }
+aside.sidebar {
+  width: 260px;
+  background: #12315a;
+  color: #fff;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.brand { font-weight: 700; font-size: 18px; margin-bottom: 18px; }
+.nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  color: #dbeafe;
+}
+.nav a.active, .nav a:hover { background: #0b2a47; color: #fff; }
+
+main.content { flex: 1; padding: 28px; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.page-title { font-size: 20px; font-weight: 600; }
+
+/* ====== Cards ====== */
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+.kpi .label { font-size: 13px; color: #6b7280; }
+.kpi .value { font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 6px; }
+
+/* ====== Charts ====== */
+canvas { max-height: 300px; }
+
+/* ====== Table ====== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #f1f5f9;
+}
+tr:hover td { background: #f9fafb; }
+.btn {
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: #0ea5a2;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* ====== Back Button ====== */
+.back-btn {
+  width: 100%;
+  margin-top: 20px;
+  background: #0b69b1;
+  color: #fff;
+  font-weight: 600;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.back-btn:hover { background: #094f82; }
+
+/* ===== Register Resident Form Styling ===== */
+
+.register-card {
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 12px;
+}
+
+#residentForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 800px;
+  margin: auto;
+}
+
+#residentForm label {
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+#residentForm input,
+#residentForm select,
+#residentForm textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#residentForm textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+#residentForm h3 {
+  margin-top: 24px;
+  font-size: 16px;
+  color: #0ea5a2;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 4px;
+}
+
+.btn {
+  background-color: #0ea5a2;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.btn:hover {
+  background-color: #0c8d8b;
+}
+
+/* Smooth scrollbar for form */
+.register-card::-webkit-scrollbar {
+  width: 8px;
+}
+
+.register-card::-webkit-scrollbar-thumb {
+  background-color: #bbb;
+  border-radius: 8px;
+}
+
+.register-card::-webkit-scrollbar-thumb:hover {
+  background-color: #999;
+}
+
+.input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.family-box {
+  border: 1px solid #ddd;
+  background: #f9fafb;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+

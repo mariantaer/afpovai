@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AFPOVAI - Login</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.login-container {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  width: 350px;
+  text-align: center;
+}
+h2 { color: #333; margin-bottom: 20px; }
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  background-color: #1e90ff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+button:hover { background-color: #0073e6; }
+.or { margin: 15px 0; color: #888; }
+.face-btn { background-color: #28a745; }
+.face-btn:hover { background-color: #1f8b38; }
+#faceLoginSection {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+video {
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+#faceStatus {
+  color: #333;
+  font-size: 14px;
+  margin-top: 5px;
+}
+</style>
+</head>
+<body>
+<div class="login-container">
+  <h2>Login</h2>
+
+  <!-- Normal login form -->
+  <form id="loginForm">
+    <input type="text" id="identifier" placeholder="Email or Phone" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button type="submit">Login</button>
+  </form>
+
+  <div class="or">OR</div>
+  <button class="face-btn" id="faceLoginBtn">Login with Face Recognition</button>
+
+  <div id="faceLoginSection">
+    <video id="video" autoplay muted></video>
+    <div>
+      <button id="startFace">Start Camera</button>
+      <button id="captureFace">Capture & Login</button>
+    </div>
+    <p id="faceStatus">Loading face recognition models...</p>
+  </div>
+
+  <p style="margin-top: 15px;">
+    Don't have an account? <a href="signup.html">Sign up here</a>
+  </p>
+</div>
+
+<!-- Face Recognition Library -->
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+
+<script>
+window.addEventListener("load", async () => {
+  const faceLoginBtn = document.getElementById("faceLoginBtn");
+  const faceLoginSection = document.getElementById("faceLoginSection");
+  const video = document.getElementById("video");
+  const faceStatus = document.getElementById("faceStatus");
+
+  let modelsLoaded = false;
+  let faceMatcher = null;
+
+  function setStatus(text) {
+    faceStatus.textContent = text;
+    console.log("[face-api]", text);
+  }
+
+  // =============================
+  // FACE API MODEL LOADING
+  // =============================
+  async function loadModels() {
+    try {
+      const MODEL_URL = "/models";
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+      modelsLoaded = true;
+      setStatus("✅ Models loaded successfully.");
+    } catch (err) {
+      console.error(err);
+      setStatus("⚠️ Failed to load models.");
+    }
+  }
+
+  await loadModels();
+
+  // =============================
+  // FACE LOGIN SECTION
+  // =============================
+  faceLoginBtn.addEventListener("click", () => {
+    faceLoginSection.style.display = "flex";
+  });
+
+  // Start camera
+  document.getElementById("startFace").addEventListener("click", async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+      setStatus("🎥 Camera started. Ready to capture.");
+    } catch (err) {
+      console.error(err);
+      setStatus("⚠️ Could not access camera.");
+    }
+  });
+
+  // Capture and match face
+  document.getElementById("captureFace").addEventListener("click", async () => {
+    if (!modelsLoaded) {
+      alert("⚠️ Face models not loaded yet.");
+      return;
+    }
+
+    const detection = await faceapi
+      .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    if (!detection) {
+      alert("⚠️ No face detected. Try again.");
+      return;
+    }
+
+    alert("✅ Face captured! (This demo step would match with backend)");
+    // TODO: send descriptor to server to compare with saved face
+  });
+
+  // =============================
+  // ✅ FIXED NORMAL LOGIN SECTION
+  // =============================
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const identifier = document.getElementById("identifier").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!identifier || !password) {
+      alert("⚠️ Please fill in all fields.");
+      return;
+    }
+
+    try {
+      const res = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password }),
+      });
+
+      const data = await res.json();
+      console.log("Login response:", data);
+
+      // ✅ Corrected logic to avoid 401 confusion
+      if (!res.ok) {
+        alert("❌ " + (data.message || "Invalid credentials."));
+        return;
+      }
+
+      if (!data.success) {
+        alert("⚠️ " + (data.message || "Login failed."));
+        return;
+      }
+
+      // Save token
+      localStorage.setItem("token", data.token);
+
+      // Redirect by role
+      if (data.role === "admin") {
+        window.location.href = "admin-dashboard.html";
+      } else {
+        window.location.href = "resident-dashboard.html";
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+      alert("⚠️ Server error. Check backend connection.");
+    }
+  });
+});
+</script>
+
+</body>
+</html>
