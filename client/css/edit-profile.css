@@ -1,48 +1,28 @@
-/* === Reset === */
 body {
   margin: 0;
-  font-family: "Segoe UI", Arial, sans-serif;
-  background-color: #f2f4f8;
+  font-family: "Times New Roman", Times, serif;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
   color: #333;
+  min-height: 100vh;
 }
-
-/* === Header / Navbar === */
+/* Topbar */
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #243447;
+  background: linear-gradient(90deg, #1e3c72, #2a5298 77%);
   color: white;
-  padding: 12px 24px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  padding: 18px 34px;
+  box-shadow: 0 4px 12px rgba(30,30,72,.12);
 }
-
-.logo {
-  font-size: 1.5em;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  position: relative;
-}
-
-.home-link {
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
-  transition: opacity 0.3s;
-}
-
-.home-link:hover {
-  opacity: 0.8;
-}
-
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border:2px solid #fff; box-shadow: 0 2px 8px #123b5a1c; background: #fff;}
+.logo-text { font-size: 1.3em; font-weight: 700; color: #fff; margin-left: 7px; letter-spacing: 0.4px;}
+.nav-right { display: flex; align-items: center; gap: 22px; }
+.home-link { color: #fff; text-decoration: none; font-weight: 600; transition: color 0.16s;}
+.home-link:hover { color: #ffe66d; }
 .user-icon {
-  background-color: #4a90e2;
+  background-color: #2563eb;
   color: white;
   font-weight: bold;
   border-radius: 50%;
@@ -52,38 +32,22 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1em;
-  transition: background 0.2s;
+  font-size: 1.13em;
+  transition: background .2s;
+  background-position: center;
+  background-size: cover;
 }
-
-.user-icon:hover {
-  background-color: #3578d5;
-}
-
-/* === Unified Profile Section === */
+/* Main Profile Section */
 .profile-section {
-  max-width: 850px;
-  margin: 40px auto;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  max-width: 900px;
+  margin: 55px auto 40px auto;
+  background: rgba(255,255,255,0.95);
+  border-radius: 13px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.13);
+  padding-bottom: 16px;
 }
-
-/* === Profile Header (Top Section) === */
-.top-container {
-  padding: 30px 35px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.profile-header {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-}
-
+.top-container { padding: 32px 30px 12px; }
+.profile-header { display: flex; align-items: center; gap: 30px; }
 .profile-picture-container {
   position: relative;
   width: 120px;
@@ -91,118 +55,80 @@ body {
   border-radius: 50%;
   overflow: hidden;
   cursor: pointer;
-  border: 3px solid #4a90e2;
+  border: 3px solid #2563eb;
+  box-shadow: 0 2px 12px #2563eb34;
 }
-
 .profile-picture-container img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 100%; height: 100%; object-fit: cover;
 }
-
 .profile-picture-container .overlay {
   position: absolute;
   bottom: 0;
   width: 100%;
   text-align: center;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.45);
   color: white;
-  padding: 5px 0;
-  font-size: 0.9rem;
+  padding: 7px 0;
+  font-size: .98rem;
   display: none;
+  cursor: pointer;
 }
-
-.profile-picture-container:hover .overlay {
-  display: block;
-}
-
+.profile-picture-container:hover .overlay { display: block; }
 .user-info h2 {
   margin: 0;
   font-size: 1.5rem;
-  color: #2f3640;
+  color: #223061;
+  font-weight: 700;
 }
-
-.user-info p {
-  margin: 4px 0 0;
-  font-size: 0.95rem;
-  color: #555;
-}
-
-/* === Edit Form (Lower Section) === */
-.edit-container {
-  padding: 30px 35px 40px;
-}
-
-.edit-profile-form {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-/* === Input Rows (Label + Textbox Aligned) === */
-.form-row {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
+.user-info p { margin: 6px 0 0; font-size: 0.95rem; color: #555; }
+/* Edit Section */
+.edit-container { padding:16px 32px 30px;}
+.edit-profile-form { display: flex; flex-direction: column; gap: 16px; }
+.form-row { display: flex; align-items: center; gap: 18px; }
 .form-row label {
-  width: 180px;
+  width: 190px;
   font-weight: 600;
-  color: #1e2a38;
-  white-space: nowrap;
+  color: #192a46;
   text-align: right;
+  white-space: nowrap;
 }
-
 .form-row input,
 .form-row select {
   flex: 1;
-  padding: 10px 14px;
+  padding: 11px 15px;
   border-radius: 8px;
   border: 1px solid #ccc;
-  font-size: 0.95rem;
+  font-size: 1rem;
   transition: border 0.2s, box-shadow 0.2s;
+  background: #f7fafd;
+  color: #213057;
 }
-
 .form-row input:focus,
 .form-row select:focus {
-  border-color: #4a90e2;
+  border-color: #2563eb;
   outline: none;
-  box-shadow: 0 0 3px rgba(74, 144, 226, 0.5);
+  box-shadow: 0 0 3px #2563eb45;
 }
-
-/* === Save Button === */
 .edit-profile-form button {
   align-self: flex-end;
-  padding: 12px 22px;
+  padding: 12px 28px;
   border: none;
   border-radius: 8px;
-  background-color: #4a90e2;
+  background-color: #2563eb;
   color: white;
-  font-weight: bold;
-  font-size: 1rem;
+  font-weight: 700;
+  font-size: 1.05em;
   cursor: pointer;
-  transition: background 0.2s;
-  margin-top: 25px;
+  box-shadow: 0 2px 8px #2563eb1c;
+  transition: background 0.17s;
+  margin-top: 26px;
 }
-
-.edit-profile-form button:hover {
-  background-color: #3578d5;
-}
-
-/* === Responsive === */
-@media (max-width: 768px) {
-  .form-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .form-row label {
-    text-align: left;
-    width: 100%;
-  }
-
-  .edit-profile-form button {
-    width: 100%;
-  }
+.edit-profile-form button:hover { background-color: #204cb1; }
+/* Responsive */
+@media (max-width: 790px) {
+  .form-row { flex-direction: column; align-items: flex-start;}
+  .form-row label { text-align: left; width: 100%; }
+  .edit-profile-form button { width: 100%; }
+  .top-container, .edit-container { padding: 15px 14px 13px;}
+  .profile-section{padding-bottom:9px;}
 }

@@ -41,6 +41,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   } catch (err) {
     setStatus('⚠️ Failed to load face models.');
     console.error(err);
+    return;
   }
 
   // =============================
@@ -96,8 +97,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     const email = document.getElementById('email').value.trim().toLowerCase();
     const cellphone_number = document.getElementById('cellphone_number').value.trim();
     const password = document.getElementById('password').value.trim();
-
-    // Determine role automatically
     const role = 'resident';
 
     if (!name || !email || !cellphone_number || !password) {
@@ -136,12 +135,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
 
       // 3️⃣ Success feedback
-      if (role === 'admin') {
-        alert('🎉 Admin account created successfully!');
-      } else {
-        alert('🎉 Resident signup successful!');
-      }
-
+      alert('🎉 Resident signup successful!');
       window.location.href = 'index.html';
     } catch (err) {
       console.error('Signup error:', err);

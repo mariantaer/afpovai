@@ -8,28 +8,35 @@
   <link rel="stylesheet" href="./css/total-residents.css">
 </head>
 <body>
-  <div class="app">
-    <!-- ===== Sidebar ===== -->
-    <aside class="sidebar">
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
       <div>
-        <div class="brand">Residents Portal</div>
-        <nav class="nav">
-          <a href="#dashboard" class="active" onclick="showSection('dashboard')">🏠 Dashboard</a>
-          <a href="#register" onclick="showSection('register')">📝 Register Resident</a>
-        </nav>
+        <h2>Residents Portal</h2>
+        <ul>
+          <li><a href="admin-dashboard.html">🏠 Admin Dashboard</a></li>
+          <li><a href="total-residents.html" class="active">🏠 Total Residents</a></li>
+          <li><a href="register-resident.html">📝 Register Resident</a></li>
+          <li><a href="pending-requests.html">🕓 Pending Requests</a></li>
+          <li><a href="approved-requests.html">✅ Approved Requests</a></li>
+          <li><a href="admin-appointments.html">📅 Appointments</a></li>
+          <li><a href="admin-announcement.html">📢 Announcement</a></li>
+        </ul>
       </div>
-      <button class="back-btn" onclick="window.location.href='admin-dashboard.html'">⬅ Back to Admin Dashboard</button>
-    </aside>
-
-    <!-- ===== Main Content ===== -->
-    <main class="content">
-      <div class="topbar">
-        <div class="page-title" id="pageTitle">Resident Statistics Dashboard</div>
+    </div>
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="public/faces/afpovai logo.jpg" alt="AFPOVAI Logo" class="logo" />
+          <span class="logo-text">AFPOVAI</span>
+        </div>
         <strong id="clock"></strong>
-      </div>
-
-      <!-- ===== Dashboard Section ===== -->
-      <section id="dashboard">
+      </header>
+      <!-- Dashboard Section -->
+      <main class="dashboard">
+      <div class="page-title" id="pageTitle">Resident Statistics Dashboard</div>
         <div class="grid">
           <div class="card kpi">
             <div class="label">Total Residents</div>
@@ -40,285 +47,263 @@
             <div class="value" id="kpiHouseholds">—</div>
           </div>
         </div>
-
-        <div class="card" style="margin-top:16px;">
-          <div class="section-title" style="font-weight:600;margin-bottom:8px;">Population by Street</div>
+        <div class="card">
+          <div class="section-title">Population by Street</div>
           <canvas id="chartStreets"></canvas>
         </div>
-
-        <div class="card" style="margin-top:16px;">
-          <div class="section-title" style="font-weight:600;margin-bottom:8px;">Residents</div>
-          <table id="residentsTable">
-            <thead>
-              <tr><th>Name</th><th>Address</th><th>Age</th><th>Actions</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ===== Register Section ===== -->
-      <section id="register" style="display:none">
         <div class="card">
-          <div class="section-title" style="font-weight:600;margin-bottom:8px;">Register Resident</div>
-          <form id="residentForm" onsubmit="saveResident(event)">
-
-            <!-- 1. Personal Information -->
-            <h4>1. Personal Information</h4>
-            <label>First Name</label><input type="text" id="firstName" required>
-            <label>Middle Name</label><input type="text" id="middleName">
-            <label>Last Name</label><input type="text" id="lastName" required>
-            <label>Suffix</label><input type="text" id="suffix">
-            <label>Gender</label>
-            <select id="gender"><option>Male</option><option>Female</option></select>
-            <label>Birthdate</label><input type="date" id="birthdate" onchange="calculateAge()">
-            <label>Age</label><input type="number" id="age" readonly>
-            <label>Place of Birth</label><input type="text" id="placeBirth">
-            <label>Civil Status</label>
-            <select id="civilStatus">
-              <option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option>
-            </select>
-            <label>Religion</label><input type="text" id="religion">
-            <label>Citizenship</label><input type="text" id="citizenship">
-
-            <!-- 2. Residential Information -->
-            <h4>2. Residential Information</h4>
-            <label>Complete Address</label><input type="text" id="completeAddress">
-            <label>Purok / Street / Zone / Block</label><input type="text" id="purok">
-            <label>Barangay</label><input type="text" id="barangay">
-            <label>Year of Residency</label><input type="number" id="yearResidency">
-            <label>Length of Stay</label><input type="text" id="lengthStay">
-            <label>Type of Residence</label>
-            <select id="residenceType">
-              <option>Owned</option><option>Rented</option><option>Staying with Relatives</option><option>Others</option>
-            </select>
-
-            <!-- 3. Family Information -->
-            <h4>3. Family Information</h4>
-            <label>Number of Family Members</label>
-            <input type="number" id="familyCount" min="0" max="20">
-            <button type="button" onclick="generateFamilyFields()">Add Members</button>
-            <div id="familyMembersContainer"></div>
-
-            <!-- 4. Employment / Education -->
-            <h4>4. Status</h4>
-            <label>Status</label>
-            <select id="employmentStatus">
-              <option>Employed</option><option>Unemployed</option><option>Student</option><option>Retired</option>
-            </select>
-
-            <!-- 5. Contact Information -->
-            <h4>5. Contact Information</h4>
-            <label>Phone Number</label><input type="text" id="phone">
-            <label>Email Address</label><input type="email" id="email">
-            <label>Emergency Contact Person</label><input type="text" id="emergencyPerson">
-            <label>Emergency Contact Number</label><input type="text" id="emergencyNumber">
-            <label>Relationship to Emergency Contact</label><input type="text" id="emergencyRelation">
-
-            <button class="btn" type="submit">Save Resident</button>
-          </form>
+          <div class="section-title">Residents</div>
+          <div class="table-responsive">
+            <table id="residentsTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Address</th>
+                  <th>Age</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
-      </section>
-    </main>
+        <!-- Register Section -->
+        <section id="register" style="display:none">
+          <div class="card register-card">
+            <div class="section-title">Register Resident</div>
+            <form id="residentForm" onsubmit="saveResident(event)">
+              <!-- 1. Personal Information -->
+              <h4>1. Personal Information</h4>
+              <label>First Name</label><input type="text" id="firstName" required>
+              <label>Middle Name</label><input type="text" id="middleName">
+              <label>Last Name</label><input type="text" id="lastName" required>
+              <label>Suffix</label><input type="text" id="suffix">
+              <label>Gender</label>
+              <select id="gender"><option>Male</option><option>Female</option></select>
+              <label>Birthdate</label><input type="date" id="birthdate" onchange="calculateAge()">
+              <label>Age</label><input type="number" id="age" readonly>
+              <label>Place of Birth</label><input type="text" id="placeBirth">
+              <label>Civil Status</label>
+              <select id="civilStatus">
+                <option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option>
+              </select>
+              <label>Religion</label><input type="text" id="religion">
+              <label>Citizenship</label><input type="text" id="citizenship">
+              <!-- 2. Residential Information -->
+              <h4>2. Residential Information</h4>
+              <label>Complete Address</label><input type="text" id="completeAddress">
+              <label>Purok / Street / Zone / Block</label><input type="text" id="purok">
+              <label>Barangay</label><input type="text" id="barangay">
+              <label>Year of Residency</label><input type="number" id="yearResidency">
+              <label>Length of Stay</label><input type="text" id="lengthStay">
+              <label>Type of Residence</label>
+              <select id="residenceType">
+                <option>Owned</option><option>Rented</option><option>Staying with Relatives</option><option>Others</option>
+              </select>
+              <!-- 3. Family Information -->
+              <h4>3. Family Information</h4>
+              <label>Number of Family Members</label>
+              <input type="number" id="familyCount" min="0" max="20">
+              <button type="button" onclick="generateFamilyFields()">Add Members</button>
+              <div id="familyMembersContainer"></div>
+              <!-- 4. Employment / Education -->
+              <h4>4. Status</h4>
+              <label>Status</label>
+              <select id="employmentStatus">
+                <option>Employed</option><option>Unemployed</option><option>Student</option><option>Retired</option>
+              </select>
+              <!-- 5. Contact Information -->
+              <h4>5. Contact Information</h4>
+              <label>Phone Number</label><input type="text" id="phone">
+              <label>Email Address</label><input type="email" id="email">
+              <label>Emergency Contact Person</label><input type="text" id="emergencyPerson">
+              <label>Emergency Contact Number</label><input type="text" id="emergencyNumber">
+              <label>Relationship to Emergency Contact</label><input type="text" id="emergencyRelation">
+              <button class="btn" type="submit">Save Resident</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
-
-<script>
-  // Clock
-  function tick() {
-    const d = new Date();
-    document.getElementById("clock").textContent = d.toLocaleString();
-  }
-  setInterval(tick, 1000); tick();
-
-  // Load residents from localStorage
-  let residents = JSON.parse(localStorage.getItem('residentsData')) || [];
-
-  let editingResidentId = null;
-
-  function renderResidents() {
-    const tbody = document.querySelector("#residentsTable tbody");
-    tbody.innerHTML = residents.map(r => `
-      <tr>
-        <td>${r.first} ${r.last}</td>
-        <td>${r.address}</td>
-        <td>${r.age}</td>
-        <td><button class="btn" onclick="editResident(${r.id})">Edit</button></td>
-      </tr>`).join('');
-  }
-
-  function renderKPIs() {
-    document.getElementById("kpiTotal").textContent = residents.length;
-    document.getElementById("kpiHouseholds").textContent = new Set(residents.map(r => r.address)).size;
-  }
-
-  function renderChart() {
-    const streets = {};
-    residents.forEach(r => {
-      const st = r.address.split(',')[0];
-      streets[st] = (streets[st] || 0) + 1;
-    });
-    new Chart(document.getElementById("chartStreets"), {
-      type: 'bar',
-      data: {
-        labels: Object.keys(streets),
-        datasets: [{ label: "Residents", data: Object.values(streets), backgroundColor: "#0ea5a2" }]
-      },
-      options: { plugins: { legend: { display: false } } }
-    });
-  }
-
-  function editResident(id) {
-    const r = residents.find(x => x.id === id);
-    editingResidentId = id;
-    showSection("register");
-
-    // Fill form
-    document.getElementById("firstName").value = r.first || "";
-    document.getElementById("middleName").value = r.middle || "";
-    document.getElementById("lastName").value = r.last || "";
-    document.getElementById("suffix").value = r.suffix || "";
-    document.getElementById("gender").value = r.gender || "Male";
-    document.getElementById("birthdate").value = r.birthdate || "";
-    document.getElementById("age").value = r.age || "";
-    document.getElementById("placeBirth").value = r.placeBirth || "";
-    document.getElementById("civilStatus").value = r.civilStatus || "Single";
-    document.getElementById("religion").value = r.religion || "";
-    document.getElementById("citizenship").value = r.citizenship || "";
-    document.getElementById("completeAddress").value = r.address || "";
-    document.getElementById("purok").value = r.purok || "";
-    document.getElementById("barangay").value = r.barangay || "";
-    document.getElementById("yearResidency").value = r.yearResidency || "";
-    document.getElementById("lengthStay").value = r.lengthStay || "";
-    document.getElementById("residenceType").value = r.residenceType || "Owned";
-    document.getElementById("employmentStatus").value = r.employmentStatus || "Employed";
-    document.getElementById("phone").value = r.phone || "";
-    document.getElementById("email").value = r.email || "";
-    document.getElementById("emergencyPerson").value = r.emergencyPerson || "";
-    document.getElementById("emergencyNumber").value = r.emergencyNumber || "";
-    document.getElementById("emergencyRelation").value = r.emergencyRelation || "";
-
-    // Fill family members
-    if (r.family && r.family.length) {
-      document.getElementById("familyCount").value = r.family.length;
-      generateFamilyFields();
-      r.family.forEach((member, index) => {
-        document.querySelector(`[name="memberName${index+1}"]`).value = member.name || "";
-        document.querySelector(`[name="memberAge${index+1}"]`).value = member.age || "";
-        document.querySelector(`[name="memberBday${index+1}"]`).value = member.birthday || "";
-        document.querySelector(`[name="memberRelation${index+1}"]`).value = member.relation || "";
-        document.querySelector(`[name="memberContact${index+1}"]`).value = member.contact || "";
-        document.querySelector(`[name="memberOcc${index+1}"]`).value = member.occupation || "";
+  <script>
+    // Clock
+    function tick() {
+      const d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleString();
+    }
+    setInterval(tick, 1000); tick();
+    // Load residents from localStorage
+    let residents = JSON.parse(localStorage.getItem('residentsData')) || [];
+    let editingResidentId = null;
+    function renderResidents() {
+      const tbody = document.querySelector("#residentsTable tbody");
+      tbody.innerHTML = residents.map(r => `
+        <tr>
+          <td>${r.first} ${r.last}</td>
+          <td>${r.address}</td>
+          <td>${r.age}</td>
+          <td><button class="btn" onclick="editResident(${r.id})">Edit</button></td>
+        </tr>`).join('');
+    }
+    function renderKPIs() {
+      document.getElementById("kpiTotal").textContent = residents.length;
+      document.getElementById("kpiHouseholds").textContent = new Set(residents.map(r => r.address)).size;
+    }
+    function renderChart() {
+      const streets = {};
+      residents.forEach(r => {
+        const st = r.address.split(',')[0];
+        streets[st] = (streets[st] || 0) + 1;
       });
-    } else {
-      document.getElementById("familyCount").value = "";
-      document.getElementById("familyMembersContainer").innerHTML = "";
+      new Chart(document.getElementById("chartStreets"), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(streets),
+          datasets: [{ label: "Residents", data: Object.values(streets), backgroundColor: "#0ea5a2" }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
     }
-  }
-
-  function showSection(section) {
-    document.querySelectorAll("main section").forEach(s => s.style.display = "none");
-    document.getElementById(section).style.display = "block";
-    document.querySelectorAll(".nav a").forEach(a => a.classList.remove("active"));
-    document.querySelector(`.nav a[href="#${section}"]`).classList.add("active");
-  }
-
-  function calculateAge() {
-    const birthdate = document.getElementById("birthdate").value;
-    if (birthdate) {
-      const today = new Date();
-      const birth = new Date(birthdate);
-      let age = today.getFullYear() - birth.getFullYear();
-      const m = today.getMonth() - birth.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-      document.getElementById("age").value = age;
+    function editResident(id) {
+      const r = residents.find(x => x.id === id);
+      editingResidentId = id;
+      showSection("register");
+      // Fill form
+      document.getElementById("firstName").value = r.first || "";
+      document.getElementById("middleName").value = r.middle || "";
+      document.getElementById("lastName").value = r.last || "";
+      document.getElementById("suffix").value = r.suffix || "";
+      document.getElementById("gender").value = r.gender || "Male";
+      document.getElementById("birthdate").value = r.birthdate || "";
+      document.getElementById("age").value = r.age || "";
+      document.getElementById("placeBirth").value = r.placeBirth || "";
+      document.getElementById("civilStatus").value = r.civilStatus || "Single";
+      document.getElementById("religion").value = r.religion || "";
+      document.getElementById("citizenship").value = r.citizenship || "";
+      document.getElementById("completeAddress").value = r.address || "";
+      document.getElementById("purok").value = r.purok || "";
+      document.getElementById("barangay").value = r.barangay || "";
+      document.getElementById("yearResidency").value = r.yearResidency || "";
+      document.getElementById("lengthStay").value = r.lengthStay || "";
+      document.getElementById("residenceType").value = r.residenceType || "Owned";
+      document.getElementById("employmentStatus").value = r.employmentStatus || "Employed";
+      document.getElementById("phone").value = r.phone || "";
+      document.getElementById("email").value = r.email || "";
+      document.getElementById("emergencyPerson").value = r.emergencyPerson || "";
+      document.getElementById("emergencyNumber").value = r.emergencyNumber || "";
+      document.getElementById("emergencyRelation").value = r.emergencyRelation || "";
+      // Fill family members
+      if (r.family && r.family.length) {
+        document.getElementById("familyCount").value = r.family.length;
+        generateFamilyFields();
+        r.family.forEach((member, index) => {
+          document.querySelector(`[name="memberName${index+1}"]`).value = member.name || "";
+          document.querySelector(`[name="memberAge${index+1}"]`).value = member.age || "";
+          document.querySelector(`[name="memberBday${index+1}"]`).value = member.birthday || "";
+          document.querySelector(`[name="memberRelation${index+1}"]`).value = member.relation || "";
+          document.querySelector(`[name="memberContact${index+1}"]`).value = member.contact || "";
+          document.querySelector(`[name="memberOcc${index+1}"]`).value = member.occupation || "";
+        });
+      } else {
+        document.getElementById("familyCount").value = "";
+        document.getElementById("familyMembersContainer").innerHTML = "";
+      }
     }
-  }
-
-  function generateFamilyFields() {
-    const count = document.getElementById("familyCount").value;
-    const container = document.getElementById("familyMembersContainer");
-    container.innerHTML = "";
-    for (let i = 1; i <= count; i++) {
-      container.innerHTML += `
-        <div class="family-member">
-          <h5>Family Member ${i}</h5>
-          <label>Name:</label><input type="text" name="memberName${i}">
-          <label>Age:</label><input type="number" name="memberAge${i}">
-          <label>Birthday:</label><input type="date" name="memberBday${i}">
-          <label>Relationship:</label><input type="text" name="memberRelation${i}">
-          <label>Contact Number:</label><input type="text" name="memberContact${i}">
-          <label>Occupation / School:</label><input type="text" name="memberOcc${i}">
-        </div>
-      `;
+    function showSection(section) {
+      document.querySelectorAll("main section").forEach(s => s.style.display = "none");
+      document.getElementById(section).style.display = "block";
+      document.querySelectorAll(".nav a").forEach(a => a.classList.remove("active"));
+      document.querySelector(`.nav a[href="#${section}"]`).classList.add("active");
     }
-  }
-
-  function saveResident(e) {
-    e.preventDefault();
-
-    const residentData = {
-      first: document.getElementById("firstName").value,
-      middle: document.getElementById("middleName").value,
-      last: document.getElementById("lastName").value,
-      suffix: document.getElementById("suffix").value,
-      gender: document.getElementById("gender").value,
-      birthdate: document.getElementById("birthdate").value,
-      age: document.getElementById("age").value,
-      placeBirth: document.getElementById("placeBirth").value,
-      civilStatus: document.getElementById("civilStatus").value,
-      religion: document.getElementById("religion").value,
-      citizenship: document.getElementById("citizenship").value,
-      address: document.getElementById("completeAddress").value,
-      purok: document.getElementById("purok").value,
-      barangay: document.getElementById("barangay").value,
-      yearResidency: document.getElementById("yearResidency").value,
-      lengthStay: document.getElementById("lengthStay").value,
-      residenceType: document.getElementById("residenceType").value,
-      employmentStatus: document.getElementById("employmentStatus").value,
-      phone: document.getElementById("phone").value,
-      email: document.getElementById("email").value,
-      emergencyPerson: document.getElementById("emergencyPerson").value,
-      emergencyNumber: document.getElementById("emergencyNumber").value,
-      emergencyRelation: document.getElementById("emergencyRelation").value,
-      family: []
-    };
-
-    const familyCount = parseInt(document.getElementById("familyCount").value) || 0;
-    for (let i = 1; i <= familyCount; i++) {
-      const member = {
-        name: document.querySelector(`[name="memberName${i}"]`).value,
-        age: document.querySelector(`[name="memberAge${i}"]`).value,
-        birthday: document.querySelector(`[name="memberBday${i}"]`).value,
-        relation: document.querySelector(`[name="memberRelation${i}"]`).value,
-        contact: document.querySelector(`[name="memberContact${i}"]`).value,
-        occupation: document.querySelector(`[name="memberOcc${i}"]`).value
+    function calculateAge() {
+      const birthdate = document.getElementById("birthdate").value;
+      if (birthdate) {
+        const today = new Date();
+        const birth = new Date(birthdate);
+        let age = today.getFullYear() - birth.getFullYear();
+        const m = today.getMonth() - birth.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+        document.getElementById("age").value = age;
+      }
+    }
+    function generateFamilyFields() {
+      const count = document.getElementById("familyCount").value;
+      const container = document.getElementById("familyMembersContainer");
+      container.innerHTML = "";
+      for (let i = 1; i <= count; i++) {
+        container.innerHTML += `
+          <div class="family-member">
+            <h5>Family Member ${i}</h5>
+            <label>Name:</label><input type="text" name="memberName${i}">
+            <label>Age:</label><input type="number" name="memberAge${i}">
+            <label>Birthday:</label><input type="date" name="memberBday${i}">
+            <label>Relationship:</label><input type="text" name="memberRelation${i}">
+            <label>Contact Number:</label><input type="text" name="memberContact${i}">
+            <label>Occupation / School:</label><input type="text" name="memberOcc${i}">
+          </div>
+        `;
+      }
+    }
+    function saveResident(e) {
+      e.preventDefault();
+      const residentData = {
+        first: document.getElementById("firstName").value,
+        middle: document.getElementById("middleName").value,
+        last: document.getElementById("lastName").value,
+        suffix: document.getElementById("suffix").value,
+        gender: document.getElementById("gender").value,
+        birthdate: document.getElementById("birthdate").value,
+        age: document.getElementById("age").value,
+        placeBirth: document.getElementById("placeBirth").value,
+        civilStatus: document.getElementById("civilStatus").value,
+        religion: document.getElementById("religion").value,
+        citizenship: document.getElementById("citizenship").value,
+        address: document.getElementById("completeAddress").value,
+        purok: document.getElementById("purok").value,
+        barangay: document.getElementById("barangay").value,
+        yearResidency: document.getElementById("yearResidency").value,
+        lengthStay: document.getElementById("lengthStay").value,
+        residenceType: document.getElementById("residenceType").value,
+        employmentStatus: document.getElementById("employmentStatus").value,
+        phone: document.getElementById("phone").value,
+        email: document.getElementById("email").value,
+        emergencyPerson: document.getElementById("emergencyPerson").value,
+        emergencyNumber: document.getElementById("emergencyNumber").value,
+        emergencyRelation: document.getElementById("emergencyRelation").value,
+        family: []
       };
-      residentData.family.push(member);
+      const familyCount = parseInt(document.getElementById("familyCount").value) || 0;
+      for (let i = 1; i <= familyCount; i++) {
+        const member = {
+          name: document.querySelector(`[name="memberName${i}"]`).value,
+          age: document.querySelector(`[name="memberAge${i}"]`).value,
+          birthday: document.querySelector(`[name="memberBday${i}"]`).value,
+          relation: document.querySelector(`[name="memberRelation${i}"]`).value,
+          contact: document.querySelector(`[name="memberContact${i}"]`).value,
+          occupation: document.querySelector(`[name="memberOcc${i}"]`).value
+        };
+        residentData.family.push(member);
+      }
+      if (editingResidentId) {
+        const index = residents.findIndex(r => r.id === editingResidentId);
+        residents[index] = { id: editingResidentId, ...residentData };
+        editingResidentId = null;
+      } else {
+        const newId = residents.length ? residents[residents.length - 1].id + 1 : 1;
+        residents.push({ id: newId, ...residentData });
+      }
+      localStorage.setItem('residentsData', JSON.stringify(residents));
+      document.getElementById("residentForm").reset();
+      document.getElementById("familyMembersContainer").innerHTML = "";
+      showSection("dashboard");
+      renderResidents();
+      renderKPIs();
+      renderChart();
     }
-
-    if (editingResidentId) {
-      const index = residents.findIndex(r => r.id === editingResidentId);
-      residents[index] = { id: editingResidentId, ...residentData };
-      editingResidentId = null;
-    } else {
-      const newId = residents.length ? residents[residents.length - 1].id + 1 : 1;
-      residents.push({ id: newId, ...residentData });
-    }
-
-    localStorage.setItem('residentsData', JSON.stringify(residents));
-
-    document.getElementById("residentForm").reset();
-    document.getElementById("familyMembersContainer").innerHTML = "";
-
-    showSection("dashboard");
     renderResidents();
     renderKPIs();
     renderChart();
-  }
-
-  renderResidents();
-  renderKPIs();
-  renderChart();
-</script>
+  </script>
 </body>
 </html>

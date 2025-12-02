@@ -4,54 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin — Announcements</title>
-  <link rel="stylesheet" href="css/admin-announcement.css" />
-  <style>
-    body { font-family: Arial, sans-serif; margin:0; }
-    .wrapper { display: flex; }
-    .sidebar { width: 220px; background-color: #1f2937; color: #fff; padding: 20px; min-height: 100vh; }
-    .sidebar h2 { margin-top:0; }
-    .sidebar nav a { display:block; padding:8px; color:#fff; text-decoration:none; margin-bottom:5px; border-radius:4px; }
-    .sidebar nav a.active { background-color:#2563eb; }
-    .back-dashboard button { margin-top: 20px; width: 100%; padding: 8px; cursor: pointer; }
-    .main { flex:1; padding:20px; background-color:#f3f4f6; min-height:100vh; }
-    
-    .card { background:#fff; padding:18px; border-radius:10px; box-shadow:0 6px 20px rgba(2,6,23,0.06); }
-
-    form .row { display:flex; gap:12px; margin-bottom:10px; }
-    input[type=text], textarea, select, input[type=date] { width:100%; padding:10px; border:1px solid #e6e9ee; border-radius:8px; }
-    textarea { min-height:110px; resize:vertical; }
-    button { background:#2563eb; color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; }
-    button.secondary { background:#6b7280; }
-
-    .list { margin-top:18px; display:grid; gap:12px; }
-    .announcement { padding:12px; border-radius:10px; border:1px solid #eef2ff; background:linear-gradient(180deg,#fff,#fbfdff); }
-    .meta { display:flex; gap:10px; align-items:center; color:#374151; font-size:13px; }
-    .controls { margin-top:8px; display:flex; gap:8px; }
-    .btn-sm { padding:6px 8px; border-radius:8px; font-size:13px; cursor:pointer; }
-    .btn-danger { background:#e11d48; color:#fff; border:none; }
-    .empty { color:#6b7280; text-align:center; padding:20px; }
-  </style>
+  <link rel="stylesheet" href="./css/admin-announcement.css" />
 </head>
 <body>
-<div class="wrapper">
+<div class="container">
   <!-- Sidebar -->
   <aside class="sidebar">
-    <h2>Admin Panel</h2>
-    <nav>
-        <a href="admin-announcement.html">📢 Announcement</a>
-      
-    </nav>
-    <div class="back-dashboard">
-      <button onclick="window.location.href='admin-dashboard.html'">← Back to Dashboard</button>
+    <div>
+      <h2>Admin Panel</h2>
+      <nav>
+        <a href="admin-dashboard.html">🏠 Dashboard</a>
+        <a href="total-residents.html">👥 Total Residents</a>
+        <a href="pending-requests.html">🕓 Pending Requests</a>
+        <a href="approved-requests.html">✅ Approved Requests</a>
+        <a href="admin-appointments.html">📅 Appointments</a>
+        <a href="admin-announcement.html" class="active">📢 Announcement</a>
+      </nav>
     </div>
   </aside>
-
-  <!-- Main Content -->
-  <main class="main">
+  <!-- Main Section -->
+  <div class="main-content">
     <!-- Topbar -->
     <header class="topbar">
-      <div class="logo">AFPOVAI</div>
-      <div class="nav-right">
+      <div class="topbar-left">
+        <img src="public/faces/afpovai logo.jpg" class="logo" alt="AFPOVAI Logo">
+        <span class="topbar-title">AFPOVAI Portal</span>
+      </div>
+      <nav class="nav-right">
         <div class="notification-icon">🔔</div>
         <div class="user-icon" id="adminIcon">A</div>
         <div class="user-menu" id="adminMenu">
@@ -60,40 +39,40 @@
           <button id="editProfileBtn">Edit Profile</button>
           <button id="logoutBtn">Logout</button>
         </div>
-      </div>
+      </nav>
     </header>
-
-    <!-- Announcements Card -->
-    <section class="card">
-      <form id="announcementForm">
-        <div style="display:flex; gap:12px; margin-bottom:10px">
-          <input type="text" id="title" placeholder="Announcement title" required />
-          <select id="audience">
-            <option value="all">All residents</option>
-            <option value="admins">Admins only</option>
-            <option value="residents">Residents only</option>
-          </select>
+    <!-- Announcement Card/Form -->
+    <main class="dashboard">
+      <div class="card">
+        <h2>Publish Announcement</h2>
+        <form id="announcementForm">
+          <div class="row">
+            <input type="text" id="title" placeholder="Announcement title" required />
+            <select id="audience">
+              <option value="all">All residents</option>
+              <option value="admins">Admins only</option>
+              <option value="residents">Residents only</option>
+            </select>
+          </div>
+          <div class="row">
+            <textarea id="message" placeholder="Announcement message..." required></textarea>
+          </div>
+          <div class="row">
+            <input type="date" id="publishDate" />
+            <input type="text" id="author" placeholder="Author (optional)" />
+          </div>
+          <div class="row">
+            <button id="saveBtn" type="submit">Publish Announcement</button>
+            <button id="clearBtn" type="button" class="secondary">Clear</button>
+          </div>
+        </form>
+        <div class="list" id="announcementsList">
+          <div class="empty">Loading announcements…</div>
         </div>
-        <div class="row">
-          <textarea id="message" placeholder="Write the announcement message here..." required></textarea>
-        </div>
-        <div class="row">
-          <input type="date" id="publishDate" />
-          <input type="text" id="author" placeholder="Author (optional)" />
-        </div>
-        <div style="display:flex; gap:8px">
-          <button id="saveBtn" type="submit">Publish Announcement</button>
-          <button id="clearBtn" type="button" class="secondary">Clear</button>
-        </div>
-      </form>
-
-      <div class="list" id="announcementsList">
-        <div class="empty">Loading announcements…</div>
       </div>
-    </section>
-  </main>
+    </main>
+  </div>
 </div>
-
 <template id="announcementTpl">
   <div class="announcement">
     <div style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -111,66 +90,43 @@
     <div class="ann-body" style="margin-top:8px;color:#111827"></div>
   </div>
 </template>
-
 <script>
-  // === Topbar User Menu ===
+  // Topbar User Menu
   const adminIcon = document.getElementById("adminIcon");
   const adminMenu = document.getElementById("adminMenu");
   const logoutBtn = document.getElementById("logoutBtn");
   const editBtn = document.getElementById("editProfileBtn");
-
-  adminIcon.addEventListener("click", () => {
-    adminMenu.classList.toggle("active");
-  });
-
+  adminIcon.addEventListener("click", () => adminMenu.classList.toggle("active"));
   window.addEventListener("click", (e) => {
-    if(!adminMenu.contains(e.target) && !adminIcon.contains(e.target)){
-      adminMenu.classList.remove("active");
-    }
+    if (!adminMenu.contains(e.target) && !adminIcon.contains(e.target)) adminMenu.classList.remove("active");
   });
-
   logoutBtn.addEventListener("click", () => {
     localStorage.removeItem("adminToken");
     window.location.href = "login.html";
   });
-
-  editBtn.addEventListener("click", () => {
-    window.location.href = "admin-edit-profile.html";
-  });
-
-  // Clock
-  setInterval(() => {
-    const now = new Date();
-    document.getElementById("clock").textContent =
-      now.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit", second:"2-digit" });
-  }, 1000);
-
-  // Announcements
+  editBtn.addEventListener("click", () => window.location.href = "admin-edit-profile.html");
+  // Announcement demo logic
   const saveBtn = document.getElementById('saveBtn');
   const clearBtn = document.getElementById('clearBtn');
   const announcementsList = document.getElementById('announcementsList');
   const announcementForm = document.getElementById('announcementForm');
   const tpl = document.getElementById('announcementTpl');
   let editingId = null;
-
   function tokenHeader() {
     const token = localStorage.getItem('token');
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
-
   async function fetchAnnouncements() {
     announcementsList.innerHTML = '<div class="empty">Loading announcements…</div>';
     try {
-      const res = await fetch('/api/announcements', { headers: { 'Content-Type':'application/json', ...tokenHeader() }});
+      const res = await fetch('/api/announcements', { headers: { 'Content-Type':'application/json', ...tokenHeader() } });
       if(!res.ok) throw new Error('Failed to load');
       const data = await res.json();
       renderList(data || []);
     } catch(err) {
       announcementsList.innerHTML = '<div class="empty">Could not load announcements.</div>';
-      console.error(err);
     }
   }
-
   function renderList(items) {
     announcementsList.innerHTML = '';
     if(!items.length) {
@@ -184,14 +140,11 @@
       node.querySelector('.ann-date').innerText = it.publish_date ? new Date(it.publish_date).toLocaleDateString() : new Date(it.created_at).toLocaleString();
       node.querySelector('.ann-audience').innerText = it.audience || 'All';
       node.querySelector('.ann-body').innerText = it.message;
-
       node.querySelector('.editBtn').addEventListener('click', ()=> startEdit(it));
       node.querySelector('.deleteBtn').addEventListener('click', ()=> removeAnnouncement(it.id));
-
       announcementsList.appendChild(node);
     });
   }
-
   function startEdit(item) {
     document.getElementById('title').value = item.title;
     document.getElementById('message').value = item.message;
@@ -201,14 +154,12 @@
     editingId = item.id;
     saveBtn.innerText = 'Update Announcement';
   }
-
   clearBtn.addEventListener('click', (e)=>{
     e.preventDefault();
     announcementForm.reset();
     editingId = null;
     saveBtn.innerText = 'Publish Announcement';
   });
-
   announcementForm.addEventListener('submit', async (e)=>{
     e.preventDefault();
     const payload = {
@@ -219,7 +170,6 @@
       author: document.getElementById('author').value.trim() || null
     };
     if(!payload.title || !payload.message) return alert('Title and message are required.');
-
     try {
       const url = editingId ? `/api/announcements/${editingId}` : '/api/announcements';
       const method = editingId ? 'PUT' : 'POST';
@@ -236,11 +186,9 @@
       fetchAnnouncements();
       alert('✅ Announcement saved');
     } catch(err) {
-      console.error(err);
       alert('⚠️ ' + (err.message || 'Error saving announcement'));
     }
   });
-
   async function removeAnnouncement(id) {
     if(!confirm('Delete this announcement?')) return;
     try {
@@ -248,11 +196,9 @@
       if(!res.ok) throw new Error('Could not delete');
       fetchAnnouncements();
     } catch(err) {
-      console.error(err);
       alert('Could not delete announcement');
     }
   }
-
   fetchAnnouncements();
 </script>
 </body>

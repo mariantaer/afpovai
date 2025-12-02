@@ -3,32 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pending Requests - Admin Dashboard</title>
+  <title>Pending Requests – Admin</title>
   <link rel="stylesheet" href="css/pending-request.css" />
 </head>
 <body>
-  <div class="container">
-    <!-- === Sidebar === -->
-    <aside class="sidebar">
-      <h2>Admin Panel</h2>
-      <ul>
-        <li><a href="pending-requests.html" class="active">Pending Requests</a></li>
-      </ul>
-
-      <div class="back-dashboard">
-  <button onclick="window.location.href='admin-dashboard.html'">← Back to Dashboard</button>
-</div>
-
-    </aside>
-    
-
-    <!-- === Main Content === -->
-    <main class="content">
-      <div class="topbar">
-        <div class="page-title">Pending Requests</div>
-        <div><strong id="clock"></strong></div>
+  <!-- TOPBAR (copied from Register Resident) -->
+  <header class="topbar">
+    <div class="topbar-content">
+      <div class="topbar-left">
+        <img src="public/faces/afpovai logo.jpg" class="logo" alt="AFPOVAI Logo">
+        <span class="topbar-title">AFPOVAI Portal</span>
       </div>
+      <nav class="nav-right">
+        <a href="admin-dashboard.html" class="home-link">Home</a>
+        <div class="notification-icon">🔔</div>
+        <div class="user-icon" id="adminIcon">A</div>
+        <div class="user-menu" id="adminMenu">
+          <h4 id="menuName">Admin</h4>
+          <p id="menuEmail">admin@afpovai.com</p>
+          <button id="editProfileBtn">Edit Profile</button>
+          <button id="logoutBtn">Logout</button>
+        </div>
+      </nav>
+    </div>
+  </header>
 
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">Admin Portal</div>
+        <nav class="nav">
+          <a href="total-residents.html">🏠 Total Residents</a>
+          <a href="register-resident.html">📝 Register Resident</a>
+          <a href="pending-requests.html" class="active">🕓 Pending Requests</a>
+          <a href="approved-requests.html">✅ Approved Requests</a>
+          <a href="admin-appointments.html">📅 Appointments</a>
+          <a href="admin-announcement.html">📢 Announcement</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <div class="page-title">Pending Requests</div>
       <div class="card">
         <h3>List of Pending Requests</h3>
         <table>
@@ -72,12 +90,33 @@
   </div>
 
   <script>
-    function updateClock() {
-      const now = new Date();
-      document.getElementById("clock").textContent = now.toLocaleString();
+    // Clock
+    function tick() {
+      document.getElementById("clock").textContent = new Date().toLocaleString();
     }
-    setInterval(updateClock, 1000);
-    updateClock();
+    setInterval(tick, 1000); tick();
+
+    // Dropdown logic
+    const adminIcon = document.getElementById("adminIcon");
+    const adminMenu = document.getElementById("adminMenu");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const editBtn = document.getElementById("editProfileBtn");
+
+    adminIcon.addEventListener("click", () => {
+      adminMenu.classList.toggle("active");
+    });
+    window.addEventListener("click", (e) => {
+      if (!adminMenu.contains(e.target) && !adminIcon.contains(e.target)) {
+        adminMenu.classList.remove("active");
+      }
+    });
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("adminToken");
+      window.location.href = "login.html";
+    });
+    editBtn.addEventListener("click", () => {
+      window.location.href = "admin-edit-profile.html";
+    });
   </script>
 </body>
 </html>

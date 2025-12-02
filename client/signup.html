@@ -8,6 +8,15 @@
   <script src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
 </head>
 <body>
+  <!-- ===== TOPBAR ===== -->
+  <header class="topbar">
+    <div class="topbar-content">
+      <img id="afpovai-logo" src="public/faces/afpovai logo.jpg" class="logo" alt="AFPOVAI Logo">
+      <h2 id="afpovai-title" class="topbar-title">AFPOVAI Portal</h2>
+    </div>
+  </header>
+  
+  <!-- ===== SIGNUP CARD ===== -->
   <div class="container">
     <h2>Sign Up</h2>
     <form id="signupForm">
@@ -15,18 +24,28 @@
       <input type="email" id="email" placeholder="Email" required>
       <input type="text" id="cellphone_number" placeholder="Cellphone Number" required>
       <input type="password" id="password" placeholder="Password" required>
-
       <div class="video-container">
         <video id="camera" autoplay width="320" height="240"></video>
         <canvas id="overlay" width="320" height="240"></canvas>
       </div>
       <button type="button" id="captureFace">Capture Face</button>
       <p id="faceStatus">Loading face models...</p>
-
       <button type="submit">Sign Up</button>
     </form>
   </div>
-
+  
+  <!-- JavaScript for clickable topbar logo/title -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById('afpovai-logo').addEventListener('click', function() {
+        window.location.href = 'index.html';
+      });
+      document.getElementById('afpovai-title').addEventListener('click', function() {
+        window.location.href = 'index.html';
+      });
+    });
+  </script>
+  
   <script src="./js/signup.js"></script>
 </body>
 </html>

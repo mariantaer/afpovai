@@ -8,17 +8,82 @@
 </head>
 <body>
   <div class="container">
-    <h1>Notifications</h1>
-    <ul class="notification-list" id="notificationList">
-      <!-- Notifications will be populated here -->
-    </ul>
-    <button type="button" class="back-btn" onclick="window.location.href='resident-dashboard.html'">← Back</button>
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div>
+        <h2>Resident Panel</h2>
+        <ul>
+          <li><a href="resident-dashboard.html">🏠 Dashboard</a></li>
+          <li><a href="request-document.html">📄 Request Documents</a></li>
+          <li><a href="appointment.html">📅 Appointments</a></li>
+          <li><a href="notification.html" class="active">📢 Announcement</a></li>
+          <li><a href="history.html">📋 History</a></li>
+        </ul>
+      </div>
+    </div>
+    <!-- Main content -->
+    <div class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="public/faces/afpovai logo.jpg" alt="AFPOVAI Logo" class="logo">
+          <span class="logo-text">AFPOVAI</span>
+        </div>
+        <nav class="nav-right">
+          <a href="index.html" class="home-link">Home</a>
+          <div class="notification-icon">🔔</div>
+          <div class="user-icon" id="residentIcon">R</div>
+          <div class="user-menu" id="residentMenu">
+            <h4 id="menuName">Loading...</h4>
+            <p id="menuEmail"></p>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </nav>
+      </header>
+      <!-- Announcements Card -->
+      <main class="dashboard">
+        <div class="card">
+          <h1>Announcement</h1>
+          <ul class="notification-list" id="notificationList">
+            <!-- Notifications will be populated here -->
+          </ul>
+        </div>
+      </main>
+    </div>
   </div>
-
   <script>
     const token = localStorage.getItem("token");
     if (!token) window.location.href = "login.html";
-
+    // Topbar user details
+    fetch("http://localhost:5000/api/users/profile", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      const profile = data.profile;
+      if (!profile) return window.location.href = "fillup.html";
+      document.getElementById("menuName").textContent = `${profile.firstname} ${profile.lastname}`;
+      document.getElementById("menuEmail").textContent = profile.email;
+      document.getElementById("residentIcon").textContent = profile.firstname[0].toUpperCase();
+    });
+    // User menu controls
+    const residentIcon = document.getElementById("residentIcon");
+    const residentMenu = document.getElementById("residentMenu");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const editProfileBtn = document.getElementById("editProfileBtn");
+    residentIcon.addEventListener("click", () => residentMenu.classList.toggle("active"));
+    window.addEventListener("click", e => {
+      if (!residentMenu.contains(e.target) && !residentIcon.contains(e.target)) {
+        residentMenu.classList.remove("active");
+      }
+    });
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    });
+    editProfileBtn.addEventListener("click", () => window.location.href = "edit-profile.html");
+    // Load and display notifications
     async function loadNotifications() {
       try {
         const [appointmentsRes, documentsRes] = await Promise.all([
@@ -29,16 +94,12 @@
             headers: { "Authorization": `Bearer ${token}` }
           })
         ]);
-
         const appointmentsData = await appointmentsRes.json();
         const documentsData = await documentsRes.json();
-
         const notificationList = document.getElementById("notificationList");
         notificationList.innerHTML = "";
-
         const notifications = [];
-
-        // Map appointments to notifications
+        // Map appointments
         if (appointmentsData.success && Array.isArray(appointmentsData.appointments)) {
           appointmentsData.appointments.forEach(a => {
             notifications.push({
@@ -49,8 +110,7 @@
             });
           });
         }
-
-        // Map document requests to notifications
+        // Map documents
         if (documentsData.success && Array.isArray(documentsData.requests)) {
           documentsData.requests.forEach(d => {
             notifications.push({
@@ -61,11 +121,9 @@
             });
           });
         }
-
-        // Sort by date descending
+        // Sort by date
         notifications.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-        // Populate list
+        // Render
         if (notifications.length === 0) {
           notificationList.innerHTML = "<li>No notifications found.</li>";
         } else {
@@ -76,14 +134,12 @@
             notificationList.appendChild(li);
           });
         }
-
       } catch (err) {
         console.error("Error loading notifications:", err);
         const notificationList = document.getElementById("notificationList");
         notificationList.innerHTML = "<li>Failed to load notifications.</li>";
       }
     }
-
     loadNotifications();
   </script>
 </body>

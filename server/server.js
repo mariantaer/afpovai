@@ -84,7 +84,7 @@ authRouter.post("/signup", async (req, res) => {
         .json({ success: false, message: "Email or phone already registered." });
     }
 
-    // Hash password with bcrypt (new accounts)
+    // Hash password with bcrypt
     const hashedPassword = await bcrypt.hash(password, 10);
     const role = "resident";
 
@@ -101,12 +101,7 @@ authRouter.post("/signup", async (req, res) => {
   }
 });
 
-// LOGIN (Resident / Admin)
-// This route supports multiple stored-hash formats for backward compatibility:
-// - bcrypt (starts with $2a$ / $2b$ / $2y$): use bcrypt.compare
-// - sha256 hex (64 chars hex): compare using sha256
-// - fallback plain-text comparison (legacy) — NOT recommended but supported
-// On successful login, if the stored password was not bcrypt, re-hash it with bcrypt and update DB.
+// LOGIN
 authRouter.post("/login", async (req, res) => {
   try {
     const { identifier, password } = req.body;
@@ -138,11 +133,9 @@ authRouter.post("/login", async (req, res) => {
       storedIsBcrypt = true;
       authenticated = await bcrypt.compare(password, stored);
     } else if (/^[a-f0-9]{64}$/i.test(stored)) {
-      // Looks like a 64-char hex string (likely sha256)
       const hashedInput = crypto.createHash("sha256").update(password).digest("hex");
       authenticated = hashedInput === stored;
     } else {
-      // Fallback plain-text comparison (legacy)
       authenticated = password === stored;
     }
 
@@ -150,15 +143,12 @@ authRouter.post("/login", async (req, res) => {
       return res.status(401).json({ success: false, message: "Incorrect password." });
     }
 
-    // If the stored password wasn't bcrypt, re-hash it now to migrate to bcrypt
     if (!storedIsBcrypt) {
       try {
         const newHashed = await bcrypt.hash(password, 10);
         await pool.query("UPDATE users SET password=? WHERE id=?", [newHashed, user.id]);
-        console.log(`Migrated password for user id=${user.id} to bcrypt.`);
       } catch (rehashErr) {
         console.error("Error re-hashing password for migration:", rehashErr);
-        // non-fatal: continue without failing login
       }
     }
 
@@ -207,26 +197,23 @@ app.use("/api/auth", authRouter);
 // ======================
 const userRouter = express.Router();
 
+// GET PROFILE
 userRouter.get("/profile", authMiddleware, async (req, res) => {
   try {
     const userId = req.user.id;
     const [rows] = await pool.query(
-      `
-      SELECT u.id AS user_id, u.name, u.email, u.cellphone_number, u.role,
-             p.lastname, p.firstname, p.middlename, p.birthdate, p.age, p.gender,
-             p.contact_number, p.province, p.municipality, p.barangay, p.full_address,
-             p.citizenship, p.occupation, p.year_of_residency, p.profile_picture
-      FROM users u
-      LEFT JOIN profiles p ON u.id = p.user_id
-      WHERE u.id = ?
-    `,
+      `SELECT u.id AS user_id, u.name, u.email, u.cellphone_number, u.role,
+              p.lastname, p.firstname, p.middlename, p.birthdate, p.age, p.gender,
+              p.contact_number, p.province, p.municipality, p.barangay, p.full_address,
+              p.citizenship, p.occupation, p.year_of_residency, p.profile_picture
+       FROM users u
+       LEFT JOIN profiles p ON u.id = p.user_id
+       WHERE u.id = ?`,
       [userId]
     );
 
     if (rows.length === 0)
-      return res
-        .status(404)
-        .json({ success: false, message: "Profile not found." });
+      return res.status(404).json({ success: false, message: "Profile not found." });
 
     const profile = rows[0];
     if (profile.profile_picture && !profile.profile_picture.startsWith("http"))
@@ -235,47 +222,71 @@ userRouter.get("/profile", authMiddleware, async (req, res) => {
     res.json({ success: true, profile });
   } catch (err) {
     console.error("Get profile error:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Server error while fetching profile." });
+    res.status(500).json({ success: false, message: "Server error while fetching profile." });
   }
 });
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const uploadPath = path.join(__dirname, "uploads");
-    if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath);
-    cb(null, uploadPath);
-  },
-  filename: (req, file, cb) =>
-    cb(null, Date.now() + path.extname(file.originalname)),
-});
-const upload = multer({ storage });
+// UPDATE PROFILE
+userRouter.put("/update-profile", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const {
+      lastname, firstname, middlename, birthdate, age, gender,
+      contact_number, province, municipality, barangay, full_address,
+      citizenship, occupation, year_of_residency
+    } = req.body;
 
-userRouter.post(
-  "/upload-profile-picture",
-  authMiddleware,
-  upload.single("profile_picture"),
-  async (req, res) => {
-    try {
-      const userId = req.user.id;
-      const imageUrl = `/uploads/${req.file.filename}`;
-      await pool.query("UPDATE profiles SET profile_picture=? WHERE user_id=?", [
-        imageUrl,
-        userId,
-      ]);
-      res.json({
-        success: true,
-        imageUrl: `http://localhost:5000${imageUrl}`,
-      });
-    } catch (err) {
-      console.error("Upload error:", err);
-      res
-        .status(500)
-        .json({ success: false, message: "Error uploading image." });
+    const [existing] = await pool.query("SELECT id FROM profiles WHERE user_id = ?", [userId]);
+
+    if (existing.length > 0) {
+      await pool.query(
+        `UPDATE profiles SET lastname=?, firstname=?, middlename=?, birthdate=?, age=?, gender=?,
+          contact_number=?, province=?, municipality=?, barangay=?, full_address=?,
+          citizenship=?, occupation=?, year_of_residency=? WHERE user_id=?`,
+        [lastname, firstname, middlename, birthdate, age, gender,
+         contact_number, province, municipality, barangay, full_address,
+         citizenship, occupation, year_of_residency, userId]
+      );
+    } else {
+      await pool.query(
+        `INSERT INTO profiles
+         (user_id, lastname, firstname, middlename, birthdate, age, gender,
+          contact_number, province, municipality, barangay, full_address,
+          citizenship, occupation, year_of_residency)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [userId, lastname, firstname, middlename, birthdate, age, gender,
+         contact_number, province, municipality, barangay, full_address,
+         citizenship, occupation, year_of_residency]
+      );
     }
+
+    res.json({ success: true, message: "Profile saved successfully." });
+  } catch (err) {
+    console.error("Update profile error:", err);
+    res.status(500).json({ success: false, message: "Server error while saving profile." });
   }
-);
+});
+
+// UPLOAD PROFILE PICTURE
+const profileStorage = multer.diskStorage({
+  destination: "./uploads/profile",
+  filename: (req, file, cb) => {
+    cb(null, "profile_" + Date.now() + path.extname(file.originalname));
+  }
+});
+const uploadProfile = multer({ storage: profileStorage });
+
+userRouter.post("/upload-profile-picture", authMiddleware, uploadProfile.single("profile_picture"), async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const imageUrl = `/uploads/profile/${req.file.filename}`;
+    await pool.query("UPDATE profiles SET profile_picture=? WHERE user_id=?", [imageUrl, userId]);
+    res.json({ success: true, imageUrl: `http://localhost:5000${imageUrl}` });
+  } catch (err) {
+    console.error("Upload error:", err);
+    res.status(500).json({ success: false, message: "Error uploading image." });
+  }
+});
 
 app.use("/api/users", userRouter);
 
@@ -283,16 +294,12 @@ app.use("/api/users", userRouter);
 // DOCUMENT REQUEST ROUTES
 // ======================
 const documentRouter = express.Router();
-
 documentRouter.post("/request", authMiddleware, async (req, res) => {
   try {
     const { docType, purpose } = req.body;
     const userId = req.user.id;
     if (!docType || !purpose)
-      return res.status(400).json({
-        success: false,
-        message: "Document type and purpose required",
-      });
+      return res.status(400).json({ success: false, message: "Document type and purpose required" });
 
     await pool.query(
       "INSERT INTO document_requests (user_id, doc_Type, purpose, status, created_at) VALUES (?, ?, ?, 'Pending', NOW())",
@@ -302,27 +309,21 @@ documentRouter.post("/request", authMiddleware, async (req, res) => {
     res.json({ success: true, message: "Request saved successfully." });
   } catch (err) {
     console.error("Document request error:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Server error while saving document request." });
+    res.status(500).json({ success: false, message: "Server error while saving document request." });
   }
 });
-
 app.use("/api/documents", documentRouter);
 
 // ======================
 // APPOINTMENT ROUTES
 // ======================
 const appointmentRouter = express.Router();
-
 appointmentRouter.post("/book", authMiddleware, async (req, res) => {
   try {
     const { date, purpose } = req.body;
     const userId = req.user.id;
     if (!date || !purpose)
-      return res
-        .status(400)
-        .json({ success: false, message: "Date and purpose are required." });
+      return res.status(400).json({ success: false, message: "Date and purpose are required." });
 
     await pool.query(
       "INSERT INTO appointments (user_id, date, purpose, status) VALUES (?, ?, ?, 'Pending')",
@@ -332,18 +333,13 @@ appointmentRouter.post("/book", authMiddleware, async (req, res) => {
     res.json({ success: true, message: "Appointment booked successfully." });
   } catch (err) {
     console.error("Appointment booking error:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Server error while booking appointment." });
+    res.status(500).json({ success: false, message: "Server error while booking appointment." });
   }
 });
-
 app.use("/api/appointments", appointmentRouter);
 
 // ======================
 // START SERVER
 // ======================
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () =>
-  console.log(`🚀 Server running on http://localhost:${PORT}`)
-);
+app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));

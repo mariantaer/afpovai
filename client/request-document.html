@@ -1,77 +1,144 @@
-<link rel="stylesheet" href="./css/document.css" />
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request Document - AFPOVAI</title>
+  <link rel="stylesheet" href="./css/document.css" />
+</head>
 <body>
   <div class="container">
-    <h1>Request a Document</h1>
-    <form id="requestForm">
-      <div class="form-group">
-        <label for="fullname">Full Name</label>
-        <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required />
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div>
+        <h2>Resident Panel</h2>
+        <ul>
+          <li><a href="resident-dashboard.html">🏠 Dashboard</a></li>
+          <li><a href="request-document.html" class="active">📄 Request Documents</a></li>
+          <li><a href="appointment.html">📅 Appointments</a></li>
+          <li><a href="notification.html">📢 Announcements</a></li>
+          <li><a href="history.html">📋 History</a></li>
+        </ul>
       </div>
-
-      <div class="form-group">
-        <label for="email">Email Address</label>
-        <input type="email" id="email" name="email" placeholder="Enter your email" required />
-      </div>
-
-      <div class="form-group">
-        <label for="document">Select Document</label>
-        <select id="document" name="document" required>
-          <option value="">--Select Document--</option>
-          <option value="barangay_clearance">Barangay Clearance</option>
-          <option value="certificate_residency">Certificate of Residency</option>
-          <option value="indigency_certificate">Certificate of Indigency</option>
-          <option value="other">Other</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="purpose">Purpose</label>
-        <textarea id="purpose" name="purpose" rows="4" placeholder="Reason for requesting this document" required></textarea>
-      </div>
-
-      <button type="submit">Submit Request</button>
-      <button type="button" class="back-btn" onclick="window.location.href='resident-dashboard.html'">← Back</button>
-    </form>
+    </div>
+    <!-- Main content -->
+    <div class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="public/faces/afpovai logo.jpg" alt="AFPOVAI Logo" class="logo">
+          <span class="logo-text">AFPOVAI</span>
+        </div>
+        <nav class="nav-right">
+          <a href="index.html" class="home-link">Home</a>
+          <div class="notification-icon">🔔</div>
+          <div class="user-icon" id="residentIcon">R</div>
+          <div class="user-menu" id="residentMenu">
+            <h4 id="menuName">Loading...</h4>
+            <p id="menuEmail"></p>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </nav>
+      </header>
+      <!-- Document Request Form Card -->
+      <main class="dashboard">
+        <div class="card">
+          <h1>Request a Document</h1>
+          <form id="requestForm">
+            <div class="form-group">
+              <label for="fullname">Full Name</label>
+              <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" placeholder="Enter your email" required />
+            </div>
+            <div class="form-group">
+              <label for="document">Select Document</label>
+              <select id="document" name="document" required>
+                <option value="">--Select Document--</option>
+                <option value="barangay_clearance">Barangay Clearance</option>
+                <option value="certificate_residency">Certificate of Residency</option>
+                <option value="indigency_certificate">Certificate of Indigency</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="purpose">Purpose</label>
+              <textarea id="purpose" name="purpose" rows="4" placeholder="Reason for requesting this document" required></textarea>
+            </div>
+            <button type="submit">Submit Request</button>
+          </form>
+        </div>
+      </main>
+    </div>
   </div>
-
   <script>
-const token = localStorage.getItem("token"); // ✅ retrieve token
-if (!token) {
-  alert("You must be logged in to request a document.");
-  window.location.href = "login.html";
-}
-
-document.getElementById("requestForm").addEventListener("submit", async function (e) {
-  e.preventDefault();
-
-  const formData = {
-    docType: document.getElementById("document").value,
-    purpose: document.getElementById("purpose").value
-  };
-
-  try {
-    const res = await fetch("http://localhost:5000/api/documents/request", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}` // ✅ include token
-      },
-      body: JSON.stringify(formData)
-    });
-
-    const data = await res.json();
-    if (data.success) {
-      alert("Your request has been submitted!");
-      this.reset();
-    } else {
-      alert("Request failed: " + (data.message || "Unknown error"));
+    // Authentication check
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("You must be logged in to request a document.");
+      window.location.href = "login.html";
     }
-  } catch (err) {
-    console.error("Request error:", err);
-    alert("Error submitting request.");
-  }
-});
-</script>
-
+    // Topbar user details
+    fetch("http://localhost:5000/api/users/profile", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      const profile = data.profile;
+      if (!profile) return window.location.href = "fillup.html";
+      document.getElementById("menuName").textContent = `${profile.firstname} ${profile.lastname}`;
+      document.getElementById("menuEmail").textContent = profile.email;
+      document.getElementById("residentIcon").textContent = profile.firstname[0].toUpperCase();
+      document.getElementById("fullname").value = `${profile.firstname} ${profile.middlename || ''} ${profile.lastname}`;
+      document.getElementById("email").value = profile.email;
+    });
+    // User menu controls
+    const residentIcon = document.getElementById("residentIcon");
+    const residentMenu = document.getElementById("residentMenu");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const editProfileBtn = document.getElementById("editProfileBtn");
+    residentIcon.addEventListener("click", () => residentMenu.classList.toggle("active"));
+    window.addEventListener("click", e => {
+      if (!residentMenu.contains(e.target) && !residentIcon.contains(e.target)) {
+        residentMenu.classList.remove("active");
+      }
+    });
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    });
+    editProfileBtn.addEventListener("click", () => window.location.href = "edit-profile.html");
+    // Form submission
+    document.getElementById("requestForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const formData = {
+        docType: document.getElementById("document").value,
+        purpose: document.getElementById("purpose").value
+      };
+      try {
+        const res = await fetch("http://localhost:5000/api/documents/request", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(formData)
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("Your request has been submitted!");
+          this.reset();
+        } else {
+          alert("Request failed: " + (data.message || "Unknown error"));
+        }
+      } catch (err) {
+        console.error("Request error:", err);
+        alert("Error submitting request.");
+      }
+    });
+  </script>
 </body>
+</html>

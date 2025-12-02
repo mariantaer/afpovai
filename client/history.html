@@ -7,67 +7,93 @@
   <link rel="stylesheet" href="./css/history.css">
 </head>
 <body>
-  <!-- Header / Nav -->
-  <header class="topbar">
-    <div class="logo">AFPOVAI</div>
-    <nav class="nav-right">
-      <a href="resident-dashboard.html" class="home-link">Home</a>
-      <div class="user-icon" id="userIcon">U</div>
-      <div class="user-menu" id="userMenu">
-        <h4 id="menuName">Loading...</h4>
-        <p id="menuEmail"></p>
-        <button id="editProfileBtn">Edit Profile</button>
-        <button id="logoutBtn">Logout</button>
-      </div>
-    </nav>
-  </header>
-
   <div class="container">
-    <h1>Appointment & Document History</h1>
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Type</th>
-          <th>Details</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="historyTable"></tbody>
-    </table>
-    <button class="back-btn" onclick="window.location.href='resident-dashboard.html'">← Back</button>
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div>
+        <h2>Resident Panel</h2>
+        <ul>
+          <li><a href="resident-dashboard.html">🏠 Dashboard</a></li>
+          <li><a href="request-document.html">📄 Request Documents</a></li>
+          <li><a href="appointment.html">📅 Appointments</a></li>
+          <li><a href="notification.html">📢 Announcements</a></li>
+          <li><a href="history.html" class="active">📋 History</a></li>
+        </ul>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="public/faces/afpovai logo.jpg" alt="AFPOVAI Logo" class="logo">
+          <span class="logo-text">AFPOVAI</span>
+        </div>
+        <nav class="nav-right">
+          <a href="index.html" class="home-link">Home</a>
+          <div class="notification-icon">🔔</div>
+          <div class="user-icon" id="residentIcon">U</div>
+          <div class="user-menu" id="residentMenu">
+            <h4 id="menuName">Loading...</h4>
+            <p id="menuEmail"></p>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </nav>
+      </header>
+      <!-- History Table Card -->
+      <main class="dashboard">
+        <div class="card">
+          <h1>Appointment & Document History</h1>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
-
   <script>
     const token = localStorage.getItem("token");
     if (!token) window.location.href = "login.html";
-
-    // Load user menu info
-    fetch("http://localhost:5000/api/users/profile", { headers: { "Authorization": `Bearer ${token}` } })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.user) {
-          const profile = data.user;
-          document.getElementById("menuName").textContent = `${profile.name}`;
-          document.getElementById("menuEmail").textContent = profile.email;
-          document.getElementById("userIcon").textContent = profile.name[0].toUpperCase();
-        }
-      }).catch(console.error);
-
-    // Toggle user menu
-    const userIcon = document.getElementById("userIcon");
-    const userMenu = document.getElementById("userMenu");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const editBtn = document.getElementById("editProfileBtn");
-
-    userIcon.addEventListener("click", () => userMenu.classList.toggle("active"));
-    window.addEventListener("click", e => {
-      if(!userMenu.contains(e.target) && !userIcon.contains(e.target)) userMenu.classList.remove("active");
+    // Topbar user details
+    fetch("http://localhost:5000/api/users/profile", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      const profile = data.profile ?? data.user;
+      if (!profile) return window.location.href = "fillup.html";
+      document.getElementById("menuName").textContent = profile.firstname ? `${profile.firstname} ${profile.lastname}` : profile.name;
+      document.getElementById("menuEmail").textContent = profile.email;
+      document.getElementById("residentIcon").textContent = (profile.firstname ?? profile.name ?? "U")[0].toUpperCase();
     });
-    logoutBtn.addEventListener("click", () => { localStorage.removeItem("token"); window.location.href = "login.html"; });
-    editBtn.addEventListener("click", () => { window.location.href = "edit-profile.html"; });
-
-    // Load history
+    // User menu controls
+    const residentIcon = document.getElementById("residentIcon");
+    const residentMenu = document.getElementById("residentMenu");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const editProfileBtn = document.getElementById("editProfileBtn");
+    residentIcon.addEventListener("click", () => residentMenu.classList.toggle("active"));
+    window.addEventListener("click", e => {
+      if (!residentMenu.contains(e.target) && !residentIcon.contains(e.target)) {
+        residentMenu.classList.remove("active");
+      }
+    });
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    });
+    editProfileBtn.addEventListener("click", () => window.location.href = "edit-profile.html");
+    // Load history table
     async function loadHistory() {
       try {
         const [appointmentsRes, documentsRes] = await Promise.all([
@@ -76,14 +102,11 @@
         ]);
         const appointmentsData = await appointmentsRes.json().catch(()=>({success:false}));
         const documentsData = await documentsRes.json().catch(()=>({success:false}));
-
         const tableBody = document.getElementById("historyTable");
         tableBody.innerHTML = "";
-
         const combined = [];
         if(Array.isArray(appointmentsData.appointments)) appointmentsData.appointments.forEach(a => combined.push({date:a.date,type:"Appointment",details:a.purpose,status:a.status}));
         if(Array.isArray(documentsData.requests)) documentsData.requests.forEach(d => combined.push({date:d.created_at,type:"Document Request",details:d.docType,status:d.status}));
-
         combined.sort((a,b)=>new Date(b.date)-new Date(a.date));
         if(combined.length===0) tableBody.innerHTML = `<tr><td colspan="4">No history found.</td></tr>`;
         else combined.forEach(item => {

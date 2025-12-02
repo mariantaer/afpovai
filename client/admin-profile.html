@@ -3,83 +3,184 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Edit Profile - AFPOVAI</title>
-  <link rel="stylesheet" href="./css/admin-profile.css" />
+  <title>Admin Dashboard - AFPOVAI</title>
+  <link rel="stylesheet" href="./css/admin.css" />
+  <link rel="stylesheet" href="./css/total-residents.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-
-  <!-- ===== Topbar ===== -->
-  <header class="topbar">   
-    <div class="logo">AFPOVAI Admin</div>
-    <div class="user-info">
-      <img src="./images/admin-avatar.png" alt="Admin Avatar" class="user-icon">
-      <span>Admin</span>
+  <div class="container">
+    <!-- === Sidebar === -->
+    <div class="sidebar">
+      <div>
+        <h2>Admin Panel</h2>
+        <ul>
+          <li><a href="total-residents.html">🏠 Total Residents</a></li>
+          <li><a href="register-resident.html">📝 Register Resident</a></li>
+          <li><a href="pending-requests.html">🕓 Pending Requests</a></li>
+          <li><a href="approved-requests.html">✅ Approved Requests</a></li>
+          <li><a href="admin-appointments.html">📅 Appointments</a></li>
+          <li><a href="admin-announcement.html">📢 Announcement</a></li>
+        </ul>
+      </div>
     </div>
-  </header>
 
-  <!-- ===== Sidebar ===== -->
-  <aside class="sidebar">
-    <ul>
-      <li><a href="admin-dashboard.html">Dashboard</a></li>
-      <li><a href="resident-list.html">Residents</a></li>
-      <li><a href="admin-edit-profile.html" class="active">Edit Profile</a></li>
-      <li><a href="admin-settings.html">Settings</a></li>
-      <li><a href="index.html">Logout</a></li>
-    </ul>
-  </aside>
+    <!-- === Main Content === -->
+    <div class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left" style="display:flex;align-items:center;gap:12px;">
+          <!-- Add the logo image left of AFPOVAI text -->
+          <img src="public/faces/afpovai logo.jpg" alt="AFPOVAI Logo" class="logo">
+          <div class="logo-text">AFPOVAI</div>
+        </div>
+        <nav class="nav-right">
+          <a href="#" class="home-link">Home</a>
+          <div class="notification-icon">🔔</div>
+          <div class="user-icon" id="adminIcon">A</div>
 
-  <!-- ===== Main Content ===== -->
-  <main class="content">
-    <h1>Edit Profile</h1>
-    <p class="subtitle">Update your personal information and account details</p>
+          <!-- Floating Admin Menu -->
+          <div class="user-menu" id="adminMenu">
+            <h4 id="menuName">Admin</h4>
+            <p id="menuEmail">admin@afpovai.com</p>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </nav>
+      </header>
 
-    <form class="profile-form">
-      <!-- Profile Image -->
-      <div class="profile-pic-section">
-        <img src="./images/admin-avatar.png" alt="Profile Picture" class="profile-pic">
-        <label for="profileImage" class="upload-btn">Change Photo</label>
-        <input type="file" id="profileImage" hidden />
-      </div>
+      <!-- Dashboard Content -->
+      <main class="dashboard">
+        <!-- Stats Cards -->
+        <div class="stats-container">
+          <div class="stat-card">
+            <h4>Total Residents</h4>
+            <p id="residentCount">0</p>
+          </div>
+          <div class="stat-card">
+            <h4>Pending Requests</h4>
+            <p id="pendingRequests">0</p>
+          </div>
+          <div class="stat-card">
+            <h4>Approved Requests</h4>
+            <p id="approvedRequests">0</p>
+          </div>
+          <div class="stat-card">
+            <h4>Appointments</h4>
+            <p id="appointmentsCount">0</p>
+          </div>
+        </div>
 
-      <!-- Basic Info -->
-      <div class="form-group">
-        <label>Full Name</label>
-        <input type="text" placeholder="Enter your full name" value="Juan Dela Cruz">
-      </div>
+        <!-- Total Residents Section -->
+        <section class="total-residents-section">
+          <div class="chart-household-container">
+            <!-- Population by Street Chart -->
+            <div class="card chart-card">
+              <div class="section-title" style="font-weight:600;margin-bottom:8px;">Population by Street</div>
+              <canvas id="chartStreets"></canvas>
+            </div>
 
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" placeholder="Enter your email" value="admin@afpovai.ph">
-      </div>
+            <!-- Households KPI -->
+            <div class="card household-card">
+              <div class="section-title" style="font-weight:600;margin-bottom:8px;">Households</div>
+              <div class="value" id="kpiHouseholds">—</div>
+            </div>
+          </div>
 
-      <div class="form-group">
-        <label>Phone Number</label>
-        <input type="text" placeholder="Enter your contact number" value="09123456789">
-      </div>
+          <!-- Residents Table -->
+          <div class="card" style="margin-top:16px;">
+            <div class="section-title" style="font-weight:600;margin-bottom:8px;">Residents</div>
+            <table id="residentsTable">
+              <thead>
+                <tr><th>Name</th><th>Address</th><th>Age</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 
-      <!-- Account Info -->
-      <div class="form-group">
-        <label>Username</label>
-        <input type="text" placeholder="Enter username" value="admin01">
-      </div>
+  <script>
+    // === Toggle Admin Menu ===
+    const adminIcon = document.getElementById("adminIcon");
+    const adminMenu = document.getElementById("adminMenu");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const editBtn = document.getElementById("editProfileBtn");
 
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" placeholder="Enter new password">
-      </div>
+    adminIcon.addEventListener("click", () => {
+      adminMenu.classList.toggle("active");
+    });
 
-      <div class="form-group">
-        <label>Confirm Password</label>
-        <input type="password" placeholder="Confirm new password">
-      </div>
+    window.addEventListener("click", (e) => {
+      if (!adminMenu.contains(e.target) && !adminIcon.contains(e.target)) {
+        adminMenu.classList.remove("active");
+      }
+    });
 
-      <!-- Buttons -->
-      <div class="btn-group">
-        <button type="submit" class="save-btn">Save Changes</button>
-        <a href="admin-dashboard.html" class="back-btn">Back to Dashboard</a>
-      </div>
-    </form>
-  </main>
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("adminToken");
+      window.location.href = "login.html";
+    });
 
+    editBtn.addEventListener("click", () => {
+      window.location.href = "admin-edit-profile.html";
+    });
+
+    // === Fetch Dashboard Counts (Simulated / Replace with API) ===
+    async function fetchDashboardCounts() {
+      try {
+        const residents = JSON.parse(localStorage.getItem('residentsData')) || [];
+        document.getElementById('residentCount').textContent = residents.length;
+        document.getElementById('pendingRequests').textContent = 5; // Example
+        document.getElementById('approvedRequests').textContent = 12; // Example
+        document.getElementById('appointmentsCount').textContent = 8; // Example
+
+        renderResidents(residents);
+        renderKPIs(residents);
+        renderChart(residents);
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+      }
+    }
+
+    function renderResidents(residents) {
+      const tbody = document.querySelector("#residentsTable tbody");
+      tbody.innerHTML = residents.map(r => `
+        <tr>
+          <td>${r.first} ${r.last}</td>
+          <td>${r.address}</td>
+          <td>${r.age}</td>
+          <td><button class="btn" onclick="editResident(${r.id})">Edit</button></td>
+        </tr>`).join('');
+    }
+
+    function renderKPIs(residents) {
+      document.getElementById("kpiHouseholds").textContent = new Set(residents.map(r => r.address)).size;
+    }
+
+    function renderChart(residents) {
+      const streets = {};
+      residents.forEach(r => {
+        const st = r.address.split(',')[0];
+        streets[st] = (streets[st] || 0) + 1;
+      });
+      new Chart(document.getElementById("chartStreets"), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(streets),
+          datasets: [{ label: "Residents", data: Object.values(streets), backgroundColor: "#0ea5a2" }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+    }
+
+    function editResident(id) {
+      alert("Edit functionality can be implemented here for resident ID: " + id);
+    }
+
+    fetchDashboardCounts();
+  </script>
 </body>
 </html>

@@ -7,39 +7,16 @@
   <link rel="stylesheet" href="./css/admin.css" />
   <link rel="stylesheet" href="./css/total-residents.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    /* Layout: chart much bigger than household */
-    .chart-household-container {
-      display: flex;
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .chart-household-container .chart-card {
-      flex: 3; /* 75% width */
-    }
-    .chart-household-container .household-card {
-      flex: 1; /* 25% width */
-    }
-    /* Optional: ensure chart canvas fills container */
-    #chartStreets {
-      width: 100%;
-      height: 400px;
-    }
-    .household-card .value {
-      font-size: 2rem;
-      text-align: center;
-      margin-top: 40%;
-    }
-  </style>
 </head>
 <body>
   <div class="container">
-    <!-- === Sidebar === -->
+    <!-- Sidebar -->
     <div class="sidebar">
       <div>
         <h2>Admin Panel</h2>
         <ul>
           <li><a href="total-residents.html">🏠 Total Residents</a></li>
+          <li><a href="register-resident.html">📝 Register Resident</a></li>
           <li><a href="pending-requests.html">🕓 Pending Requests</a></li>
           <li><a href="approved-requests.html">✅ Approved Requests</a></li>
           <li><a href="admin-appointments.html">📅 Appointments</a></li>
@@ -48,17 +25,18 @@
       </div>
     </div>
 
-    <!-- === Main Content === -->
+    <!-- Main Content -->
     <div class="main-content">
       <!-- Topbar -->
       <header class="topbar">
-        <div class="logo">AFPOVAI</div>
+        <div class="topbar-left">
+          <img src="public/faces/afpovai logo.jpg" alt="AFPOVAI Logo" class="logo">
+          <span class="logo-text">AFPOVAI</span>
+        </div>
         <nav class="nav-right">
-          <a href="#" class="home-link">Home</a>
+          <a href="index.html" class="home-link">Home</a>
           <div class="notification-icon">🔔</div>
           <div class="user-icon" id="adminIcon">A</div>
-
-          <!-- Floating Admin Menu -->
           <div class="user-menu" id="adminMenu">
             <h4 id="menuName">Admin</h4>
             <p id="menuEmail">admin@afpovai.com</p>
@@ -93,25 +71,25 @@
         <!-- Total Residents Section -->
         <section class="total-residents-section">
           <div class="chart-household-container">
-            <!-- Population by Street Chart -->
             <div class="card chart-card">
-              <div class="section-title" style="font-weight:600;margin-bottom:8px;">Population by Street</div>
+              <div class="section-title">Population by Street</div>
               <canvas id="chartStreets"></canvas>
             </div>
-
-            <!-- Households KPI -->
             <div class="card household-card">
-              <div class="section-title" style="font-weight:600;margin-bottom:8px;">Households</div>
+              <div class="section-title">Households</div>
               <div class="value" id="kpiHouseholds">—</div>
             </div>
           </div>
-
-          <!-- Residents Table -->
           <div class="card" style="margin-top:16px;">
-            <div class="section-title" style="font-weight:600;margin-bottom:8px;">Residents</div>
+            <div class="section-title">Residents</div>
             <table id="residentsTable">
               <thead>
-                <tr><th>Name</th><th>Address</th><th>Age</th><th>Actions</th></tr>
+                <tr>
+                  <th>Name</th>
+                  <th>Address</th>
+                  <th>Age</th>
+                  <th>Actions</th>
+                </tr>
               </thead>
               <tbody></tbody>
             </table>
@@ -120,9 +98,26 @@
       </main>
     </div>
   </div>
-
   <script>
-    // === Toggle Admin Menu ===
+    // Admin icon logic (use admin profile when available)
+    // You can replace this with actual admin profile fetch when backend is ready
+    let adminProfile = {
+      firstname: "Admin"
+      // Add other properties if available, such as .name or .email for fallback.
+    };
+    let iconLetter = "";
+    if (adminProfile.firstname && adminProfile.firstname.length > 0) {
+      iconLetter = adminProfile.firstname[0].toUpperCase();
+    } else if (adminProfile.name && adminProfile.name.length > 0) {
+      iconLetter = adminProfile.name[0].toUpperCase();
+    } else if (adminProfile.email && adminProfile.email.length > 0) {
+      iconLetter = adminProfile.email[0].toUpperCase();
+    } else {
+      iconLetter = "A"; // fallback
+    }
+    document.getElementById("adminIcon").textContent = iconLetter;
+
+    // Toggle Admin Menu
     const adminIcon = document.getElementById("adminIcon");
     const adminMenu = document.getElementById("adminMenu");
     const logoutBtn = document.getElementById("logoutBtn");
@@ -147,15 +142,14 @@
       window.location.href = "admin-edit-profile.html";
     });
 
-    // === Fetch Dashboard Counts (Simulated / Replace with API) ===
+    // Dashboard data logic (example only)
     async function fetchDashboardCounts() {
       try {
         const residents = JSON.parse(localStorage.getItem('residentsData')) || [];
         document.getElementById('residentCount').textContent = residents.length;
-        document.getElementById('pendingRequests').textContent = 5; // Example
-        document.getElementById('approvedRequests').textContent = 12; // Example
-        document.getElementById('appointmentsCount').textContent = 8; // Example
-
+        document.getElementById('pendingRequests').textContent = 5;
+        document.getElementById('approvedRequests').textContent = 12;
+        document.getElementById('appointmentsCount').textContent = 8;
         renderResidents(residents);
         renderKPIs(residents);
         renderChart(residents);
@@ -163,7 +157,6 @@
         console.error('Error fetching dashboard data:', error);
       }
     }
-
     function renderResidents(residents) {
       const tbody = document.querySelector("#residentsTable tbody");
       tbody.innerHTML = residents.map(r => `
@@ -172,13 +165,12 @@
           <td>${r.address}</td>
           <td>${r.age}</td>
           <td><button class="btn" onclick="editResident(${r.id})">Edit</button></td>
-        </tr>`).join('');
+        </tr>
+      `).join('');
     }
-
     function renderKPIs(residents) {
       document.getElementById("kpiHouseholds").textContent = new Set(residents.map(r => r.address)).size;
     }
-
     function renderChart(residents) {
       const streets = {};
       residents.forEach(r => {
@@ -194,11 +186,9 @@
         options: { plugins: { legend: { display: false } } }
       });
     }
-
     function editResident(id) {
       alert("Edit functionality can be implemented here for resident ID: " + id);
     }
-
     fetchDashboardCounts();
   </script>
 </body>

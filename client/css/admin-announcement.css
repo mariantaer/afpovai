@@ -1,223 +1,184 @@
-/* === General === */
 body {
   margin: 0;
-  font-family: "Poppins", sans-serif;
-  background-color: #f1f5f9;
+  font-family: "Times New Roman", Times, serif;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: #fff;
+  min-height: 100vh;
 }
-
-.wrapper {
-  display: flex;
-  height: 100vh;
-  overflow: hidden;
-}
-
-/* === Sidebar === */
+a { text-decoration: none; color: inherit; }
+.container { display: flex; min-height: 100vh; }
 .sidebar {
   width: 250px;
-  background-color: #1e293b;
-  color: white;
+  background: linear-gradient(120deg, rgba(0, 30, 90, 0.98), rgba(0, 20, 60, 0.97));
+  color: #fff;
+  min-height: 100vh;
+  padding: 30px 20px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 25px;
 }
-
-.sidebar h2 {
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-.sidebar nav {
-  flex-grow: 1;
-}
-
+.sidebar h2 { text-align: center; font-size: 1.3rem; margin-bottom: 26px; }
+.sidebar nav { flex-grow: 1; }
 .sidebar nav a {
-  display: block;
-  color: #cbd5e1;
-  text-decoration: none;
-  padding: 10px 12px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  transition: 0.2s;
-}
-
-.sidebar nav a:hover,
-.sidebar nav a.active {
-  background-color: #334155;
-  color: white;
-}
-
-/* Back to Dashboard Button */
-.back-dashboard {
-  text-align: center;
-  margin-top: 20px;
-}
-
-.back-dashboard button {
-  background-color: #e2e8f0;
-  color: #0f172a;
-  border: none;
-  padding: 10px 14px;
+  color: #dbeafe;
+  padding: 12px;
   border-radius: 8px;
   font-weight: 500;
-  cursor: pointer;
-  transition: 0.2s;
-  width: 100%;
-  margin-bottom: 50px;
+  margin-bottom: 6px;
+  background: none;
+  transition: background 0.3s;
+  display: block;
 }
-
-.back-dashboard button:hover {
-  background-color: #cbd5e1;
+.sidebar nav a.active, .sidebar nav a:hover {
+  background: #334155;
+  color: #fff;
 }
-
-/* === Main Content === */
-.main {
-  flex: 1;
-  padding: 30px 40px;
-  overflow-y: auto;
-}
-
-/* === Topbar (from admin-appointment) === */
+.brand { font-weight: 700; font-size: 18px; margin-bottom: 18px; }
+.main-content { flex: 1; padding: 0; }
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 25px;
-  background-color: #fff;
-  padding: 10px 20px;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  background: linear-gradient(90deg, rgba(0, 30, 90, 0.92), rgba(0, 20, 60, 0.88));
+  padding: 15px 30px;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+  position: relative;
+  z-index: 10;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
 }
-
-.topbar h1 {
-  font-size: 24px;
-  color: #0f172a;
-  margin: 0;
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
-
+.logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0,20,60,0.20);
+  background: #fff;
+}
+.topbar-title {
+  font-size: 1.5em;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  margin-left: 6px;
+}
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 18px;
   position: relative;
 }
-
-.notification-icon {
-  font-size: 20px;
-  cursor: pointer;
-}
-
+.notification-icon { font-size: 1.3em; cursor: pointer; color: #ffe66d; }
 .user-icon {
-  background: #2563eb;
-  color: #fff;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  background-color: #2563eb;
+  color: #fff;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
+  font-weight: 600;
+  font-size: 1.1rem;
   cursor: pointer;
-  font-weight: bold;
+  user-select: none;
 }
-
 .user-menu {
   position: absolute;
-  top: 50px;
+  top: 54px;
   right: 0;
-  background: #fff;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  padding: 10px;
-  min-width: 180px;
+  background: linear-gradient(120deg, rgba(0, 30, 90, 0.97), rgba(0, 20, 60, 0.97));
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.19);
+  padding: 20px;
+  width: 250px;
   display: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  z-index: 10;
+  flex-direction: column;
+  animation: fadeIn 0.2s ease-in-out;
+  z-index: 100;
+  color: #fff;
 }
-
-.user-menu.active {
-  display: block;
-}
-
-.user-menu button {
-  width: 100%;
-  margin-top: 5px;
-  padding: 6px;
-  cursor: pointer;
-  border: none;
-  border-radius: 4px;
-  text-align: left;
-}
-
-/* === Card === */
+.user-menu.active { display: flex; }
+.user-menu h4 { margin: 0; font-size: 1.05rem; color: #fff; }
+.user-menu p { margin: 5px 0 15px; font-size: 0.92rem; color: #e8e8e8; word-break: break-word; }
+.user-menu button { width: 100%; padding: 8px; margin-top: 6px; border: none; border-radius: 6px; background: #f3f4f6; cursor: pointer; font-weight: 500; transition: background 0.2s; color: #2a5298;}
+.user-menu button:hover { background-color: #e5e7eb; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px);} to { opacity: 1; transform: translateY(0);} }
+.dashboard { padding: 40px 0; display: flex; justify-content: center; }
 .card {
-  background-color: white;
-  padding: 25px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(11px);
   border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.card h2 {
-  margin-top: 0;
-  color: #0f172a;
-  font-size: 18px;
-  margin-bottom: 15px;
-}
-
-/* === Filters === */
-.filters {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.filters input,
-.filters select {
-  padding: 8px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-/* === Table === */
-table {
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(0,30,90,0.14);
+  padding: 28px 24px;
+  max-width: 750px;
   width: 100%;
-  border-collapse: collapse;
+  margin: auto;
 }
-
-thead {
-  background-color: #16a34a;
-  color: white;
-}
-
-th,
-td {
-  padding: 12px 10px;
+.card h2 {
+  font-size: 21px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 22px;
   text-align: left;
-  border-bottom: 1px solid #e2e8f0;
 }
-
-tbody tr:hover {
-  background-color: #f8fafc;
-}
-
-/* === Status Badges === */
-.status {
-  padding: 5px 12px;
+form { margin-bottom: 18px; }
+form .row { display: flex; gap: 14px; margin-bottom: 12px;}
+input[type=text], select, textarea, input[type=date] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e6e9ee;
   border-radius: 8px;
-  color: white;
-  font-weight: 500;
-  text-transform: capitalize;
+  background: rgba(255,255,255,0.13);
+  color: #111827;
+  font-size: 1em;
 }
-
-.status.pending {
-  background-color: #facc15;
-  color: #000;
+textarea { min-height: 90px; resize: vertical; }
+button, .btn-sm {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1em;
+  margin-right: 8px;
+  font-weight: 600;
+  transition: background 0.16s;
 }
-
-.status.confirmed {
-  background-color: #3b82f6;
+button.secondary { background: #6b7280;}
+.btn-sm { padding: 6px 10px; font-size: 0.98em;}
+.btn-danger { background: #e11d48;}
+.list { margin-top: 23px; display: grid; gap: 13px; }
+.announcement {
+  background: rgba(255,255,255,0.83);
+  border-radius: 10px;
+  padding: 20px 16px;
+  color: #192a56;
+  border: 1px solid #eef2ff;
 }
-
-.status.completed {
-  background-color: #16a34a;
+.announcement strong { color: #162250; font-weight: 600;}
+.meta { display: flex; gap: 10px; align-items: center; color: #374151; font-size: 13px; margin-top: 2px; }
+.controls { margin-top: 10px; display: flex; gap: 8px;}
+.empty { color: #3b4564; text-align: center; padding: 24px;}
+@media (max-width: 900px) {
+  .container { flex-direction: column; }
+  .sidebar { width: 100%; padding: 16px 6vw; }
+  .main-content { padding-left: 0;}
+}
+@media (max-width: 600px) {
+  .sidebar { padding: 10px 3vw; }
+  .main-content, .dashboard { padding: 8px;}
+  .card { padding: 9px;}
+  .topbar { padding: 12px 8px;}
+  .topbar-content, .topbar-left { gap: 7px; }
+  .logo { width: 34px; height: 34px; }
+  .topbar-title { font-size: 17px; }
 }

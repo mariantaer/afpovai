@@ -36,9 +36,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Load face-api models
   try {
     await Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
-      faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
-      faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+      faceapi.nets.tinyFaceDetector.loadFromUri('./models'),
+      faceapi.nets.faceLandmark68Net.loadFromUri('./models'),
+      faceapi.nets.faceRecognitionNet.loadFromUri('./models'),
     ]);
     modelsLoaded = true;
     setStatus('✅ Face models loaded.');
